@@ -1,0 +1,882 @@
+<!doctype html><html lang="ko"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+  html{scrollbar-gutter:stable}
+  html[data-route-pending] [data-view="home"]{display:none}
+</style>
+<script>
+  // Keep the default Home view out of the first paint when opening a deep link.
+  if (location.hash && location.hash !== '#home' && location.hash !== '#main') {
+    document.documentElement.setAttribute('data-route-pending', '');
+  }
+</script>
+<title>케이스 스터디 — 윤희호 프론트엔드 포트폴리오</title>
+<meta name="description" content="프론트엔드 개발자 윤희호의 프로젝트 케이스 스터디, 기술, 소개, 연락처.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+
+<style>
+  /* Layout: hybrid — a short HOME that answers "who / what / proof", and deep project
+     detail views answering 8 questions down a single reading column with a sticky
+     question index beside it on wide screens. Light and dark both designed. */
+  :root{
+    --bg:#f3f5f8; --panel:#ffffff; --panel-2:#eaeef4;
+    --fg:#131824; --muted:#4f586c; --faint:#808a9e;
+    --line:rgba(19,24,36,.10); --line-2:rgba(19,24,36,.20);
+    --accent:#3148c8; --accent-ink:#ffffff; --accent-soft:rgba(49,72,200,.09);
+    --warn:#b93c0a; --warn-soft:rgba(185,60,10,.09);
+    --ok:#0c7558; --ok-soft:rgba(12,117,88,.10);
+    --code-bg:#10141f; --code-fg:#cdd4e3; --code-dim:#6f7a92; --code-key:#9db0ff; --code-str:#f6b98a;
+    --sans:'IBM Plex Sans KR',system-ui,sans-serif;
+    --mono:'IBM Plex Mono','IBM Plex Sans KR','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',ui-monospace,monospace;
+  }
+  :root,:root[data-theme]{color-scheme:light}
+  *{box-sizing:border-box}
+  h1,h2,h3,h4,h5,p,ul,ol,pre,table,figure{margin:0}
+  ul,ol{list-style:none;padding:0}
+  button{font:inherit;border:0;cursor:pointer;color:inherit;background:none}
+  body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-weight:400;font-size:15px;line-height:1.75;-webkit-font-smoothing:antialiased;overflow-x:hidden;word-break:keep-all;overflow-wrap:anywhere}
+  body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--bg)}
+  .wrap{max-width:1080px;margin-inline:auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+  a{color:inherit;text-decoration:none}
+  a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+  ::selection{background:var(--accent);color:var(--accent-ink)}
+  h1,h2,h3,h4{font-weight:600;text-wrap:balance;line-height:1.3;letter-spacing:-.01em}
+  p{max-width:66ch}
+  strong{font-weight:600}
+  .muted{color:var(--muted)} .faint{color:var(--faint)} .mono{font-family:var(--mono)}
+  .skip{position:absolute;left:-999px;top:8px;background:var(--accent);color:var(--accent-ink);padding:8px 14px;border-radius:8px;z-index:70}
+  .skip:focus{left:16px}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+  .top{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  .top .wrap{display:flex;align-items:center;gap:20px;height:58px}
+  .brand{font-weight:700;font-size:.98rem;white-space:nowrap}
+  .brand span{color:var(--accent);font-weight:400;margin-inline:3px}
+  .menu{display:flex;gap:2px;margin-left:auto;overflow-x:auto;scrollbar-width:none;min-width:0}
+  .menu::-webkit-scrollbar{display:none}
+  .menu a{font-size:.84rem;font-weight:500;color:var(--muted);padding:8px 13px;border-radius:8px;white-space:nowrap;transition:color .2s,background .2s}
+  .menu a:hover{color:var(--fg)}
+  .menu a[aria-current="page"]{color:var(--accent);background:var(--accent-soft)}
+  @media (max-width:640px){
+    .top .wrap{gap:10px;height:56px}
+    .brand{font-size:.9rem}
+    .menu{gap:0}
+    .menu a{padding:8px 10px;font-size:.8rem}
+    .menu a i{display:none}
+    .menu a[href="#skills"],.menu a[href="#about"]{display:none}
+  }
+  @media (max-width:370px){
+    .brand span,.brand span+*{display:none}
+    .menu a{padding-inline:8px}
+  }
+
+  .view{padding-block:56px 96px}
+  .eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+  .h-page{font-size:clamp(1.7rem,4vw,2.3rem);margin-top:10px}
+  .lead{color:var(--muted);font-size:1rem;margin-top:12px}
+  .rule{height:1px;background:var(--line);margin-block:36px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}
+  a.card{display:block;transition:transform .3s cubic-bezier(.16,1,.3,1),border-color .3s,box-shadow .3s}
+  a.card:hover{transform:translateY(-4px);border-color:var(--accent);box-shadow:0 18px 36px -24px var(--accent)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{font-family:var(--mono);font-size:.7rem;color:var(--muted);border:1px solid var(--line-2);border-radius:999px;padding:2px 10px;white-space:nowrap}
+  .badge{display:inline-flex;align-items:center;font-size:.72rem;font-weight:500;border-radius:6px;padding:2px 9px;white-space:nowrap}
+  .badge.mine{background:var(--accent-soft);color:var(--accent)}
+  .badge.team{background:var(--panel-2);color:var(--muted)}
+  .badge.wip{background:var(--warn-soft);color:var(--warn)}
+  .btn{display:inline-flex;align-items:center;gap:8px;font-size:.9rem;font-weight:500;border-radius:10px;padding:11px 18px;min-height:44px;transition:transform .2s,border-color .2s}
+  .btn:hover{transform:translateY(-2px)}
+  .btn.pri{background:var(--accent);color:var(--accent-ink)}
+  .btn.sec{border:1px solid var(--line-2)} .btn.sec:hover{border-color:var(--accent)}
+  .go{font-size:.84rem;font-weight:500;color:var(--accent)}
+  ul.dots{display:grid;gap:7px;color:var(--muted)}
+  ul.dots li{position:relative;padding-left:15px}
+  ul.dots li::before{content:"";position:absolute;left:0;top:.74em;width:5px;height:5px;border-radius:50%;background:var(--accent)}
+  ul.dots.warn li::before{background:var(--warn)}
+  code{font-family:var(--mono);font-size:.84em;background:var(--panel-2);border-radius:4px;padding:1px 5px}
+  pre{font-family:var(--mono);font-size:.76rem;line-height:1.65;background:var(--code-bg);color:var(--code-fg);border-radius:12px;padding:16px 18px;overflow-x:auto;max-width:100%;word-break:normal;overflow-wrap:normal}
+  pre .k{color:var(--code-key)} pre .c{color:var(--code-dim)} pre .s{color:var(--code-str)}
+  .scroll{overflow-x:auto;max-width:100%}
+  table{width:100%;border-collapse:collapse;font-size:.86rem;min-width:520px}
+  th{font-family:var(--mono);font-weight:500;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);text-align:left;padding:8px 12px;border-bottom:1px solid var(--line-2)}
+  td{padding:10px 12px;border-bottom:1px solid var(--line);color:var(--muted);vertical-align:top}
+  td:first-child{color:var(--fg);font-weight:500}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:16px}
+  .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:16px}
+  .grid2>*,.grid3>*{min-width:0}
+
+  .menu a i{font-style:normal;font-family:var(--mono);font-size:.72rem;color:var(--faint);margin-right:5px}
+  .menu a[aria-current="page"] i{color:var(--accent)}
+  .pno{font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+  .pno::before{content:"Project "}
+  .prow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px}
+  .prow .chips{justify-content:flex-end}
+  .pimg{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:12px;border:1px solid var(--line);background:var(--panel-2)}
+  .evidence{margin-top:28px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px}
+  .evidence img{display:block;width:100%;max-height:540px;object-fit:cover;object-position:top;border-radius:10px;border:1px solid var(--line);background:var(--panel-2)}
+  .evidence.mobile{display:grid;grid-template-columns:minmax(0,320px) minmax(220px,1fr);align-items:center;gap:24px}
+  .evidence.mobile img{aspect-ratio:auto;height:auto;max-height:none;object-fit:contain}
+  .evidence figcaption{padding:10px 4px 2px;color:var(--muted);font-size:.82rem}
+  .evidence.mobile figcaption{padding:0 12px}
+  .evidence figcaption strong{display:block;color:var(--fg);font-size:.95rem;margin-bottom:4px}
+  @media (max-width:640px){
+    .evidence{margin-top:22px;padding:8px}
+    .evidence.mobile{grid-template-columns:1fr}
+    .evidence.mobile img{max-width:280px;margin-inline:auto}
+    .evidence.mobile figcaption{padding:8px 4px 2px}
+  }
+
+  /* project detail */
+  .pd{display:grid;grid-template-columns:190px minmax(0,1fr);gap:44px;margin-top:40px}
+  .toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 82px);align-self:start;display:grid;gap:2px;font-size:.82rem}
+  .toc span{display:flex;gap:10px;padding:5px 0;color:var(--muted)}
+  .toc b{font-family:var(--mono);font-weight:400;color:var(--faint);font-size:.74rem}
+  @media (max-width:860px){.pd{grid-template-columns:minmax(0,1fr);gap:8px}.toc{display:none}}
+  .q{padding-block:30px;border-top:1px solid var(--line);display:grid;gap:14px}
+  .q>*{min-width:0}
+  .q-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px}
+  .q-no{font-family:var(--mono);font-size:.74rem;color:var(--accent)}
+  .q-name{font-family:var(--mono);font-size:.82rem;letter-spacing:.08em}
+  .q-ask{font-size:1.2rem;font-weight:600;flex-basis:100%}
+  .q h4{font-size:1rem;margin-top:6px}
+  .dec{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:8px}
+  .dec>div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 14px;min-width:0}
+  .dec .lb{font-family:var(--mono);font-size:.64rem;letter-spacing:.12em;color:var(--faint);display:block;margin-bottom:6px}
+  .dec .pick{border-color:var(--accent);background:var(--accent-soft)} .dec .pick .lb{color:var(--accent)}
+  .dec p{font-size:.85rem;color:var(--muted);line-height:1.6}
+  .ba{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px}
+  .ba>div{border-radius:12px;padding:16px;min-width:0}
+  .ba .b{background:var(--panel-2)} .ba .a{background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 24%,transparent)}
+  .ba .lb{font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;display:block;margin-bottom:6px}
+  .ba .b .lb{color:var(--faint)} .ba .a .lb{color:var(--accent)}
+  .back{font-size:.84rem;color:var(--muted)} .back:hover{color:var(--accent)}
+  .copy{font-size:.84rem;font-weight:500;background:var(--accent);color:var(--accent-ink);border-radius:9px;padding:9px 16px;min-height:44px}
+  footer{border-top:1px solid var(--line);padding-block:26px;color:var(--faint);font-size:.8rem}
+</style>
+  <link rel="icon" href="./favicon.png">
+  <script type="module">
+var x=`yhh0303015@gmail.com`,S=matchMedia(`(prefers-reduced-motion: reduce)`),C=document.querySelector(`[data-board]`);if(C){let e=[...document.querySelectorAll(`[data-filter]`)],t=[...C.querySelectorAll(`[data-tags]`)],n=document.querySelector(`[data-filter-status]`);e.forEach(r=>{r.addEventListener(`click`,()=>{let i=r.dataset.filter;e.forEach(e=>e.setAttribute(`aria-pressed`,String(e===r)));let a=0;t.forEach(e=>{let t=i===`all`||e.dataset.tags.split(` `).includes(i);e.classList.toggle(`is-dimmed`,!t),t&&(a+=1)}),n.textContent=i===`all`?`카드 ${t.length}개를 모두 보고 있어요.`:`${r.textContent}에 해당하는 카드 ${a}개를 강조했어요.`})})}var w={core:{cat:`CORE`,name:`HTML · CSS · JavaScript`,desc:`Syncspace의 칸반 · 캘린더와 c반놈들의 화면을 프레임워크 없이 렌더링하고 상태를 처리했어요.`,used:[`syncspace`,`cban`]},styling:{cat:`STYLING`,name:`Tailwind CSS`,desc:`Syncspace 칸반 · 캘린더 화면의 유틸리티 스타일과 반응형 분기를 맡았어요.`,used:[`syncspace`]},app:{cat:`APP`,name:`Flutter · Dart`,desc:`CoachFit의 기록 · 통계 · 메뉴 · 업적 화면과 공용 위젯을 만들었어요.`,used:[`coachfit`]},data:{cat:`STATE & DATA`,name:`Firestore · ChangeNotifier`,desc:`Syncspace의 작업 · 일정 연동 모듈, c반놈들 실시간 채팅, CoachFit 탭 간 동기화에 썼어요.`,used:[`syncspace`,`cban`,`coachfit`]},quality:{cat:`QUALITY`,name:`접근성 · 반응형 · PWA`,desc:`달력 이동 버튼의 aria-label, 칸반의 모바일 열 전환과 터치 대안, c반놈들의 PWA 설정에 적용했어요.`,used:[`syncspace`,`cban`]},workflow:{cat:`WORKFLOW`,name:`Git · GitHub · Figma`,desc:`Syncspace 4인 · CoachFit 2인 협업을 브랜치와 PR로 진행했고, c반놈들 화면을 Figma로 다시 설계했어요.`,used:[`syncspace`,`coachfit`,`cban`]}},T={syncspace:`Syncspace`,coachfit:`CoachFit`,cban:`c반놈들`},E=document.querySelector(`#skill-info`),D=[...document.querySelectorAll(`[data-skill]`)];D.forEach(e=>{e.addEventListener(`click`,()=>{let t=w[e.dataset.skill];D.forEach(t=>t.setAttribute(`aria-pressed`,String(t===e))),E.querySelector(`.info-cat`).textContent=`ITEM INFO / ${t.cat}`,E.querySelector(`.info-name`).textContent=t.name,E.querySelector(`.info-desc`).textContent=t.desc,E.querySelector(`.info-projects`).innerHTML=t.used.map(e=>`<li><a href="#project-${e}">${T[e]} <b aria-hidden="true">→</b></a></li>`).join(``),E.classList.remove(`is-swapping`),E.offsetWidth,E.classList.add(`is-swapping`)})});var O=[...document.querySelectorAll(`.rule-card`)],k=document.querySelector(`[data-flip-all]`),A=(e,t)=>e.setAttribute(`aria-pressed`,String(t)),j=()=>{let e=O.every(e=>e.getAttribute(`aria-pressed`)===`true`);k.setAttribute(`aria-pressed`,String(e)),k.textContent=e?`모두 되돌리기`:`모두 뒤집기`};O.forEach(e=>{e.addEventListener(`click`,()=>{A(e,e.getAttribute(`aria-pressed`)!==`true`),j()})}),k?.addEventListener(`click`,()=>{let e=k.getAttribute(`aria-pressed`)!==`true`;O.forEach(t=>A(t,e)),j()});var M=document.querySelector(`#pr-form`);M?.addEventListener(`submit`,e=>{e.preventDefault();let t=new FormData(M),n=t.get(`pr-type`),r=t.get(`name`).trim(),i=t.get(`message`).trim(),a=`[${n}] ${r?`${r}님의 `:``}포트폴리오 PR`,o=`${i||`안녕하세요, 포트폴리오 잘 봤어요.`}\n\n— you/hello → heeho/main`,s=`mailto:${x}?subject=${encodeURIComponent(a)}&body=${encodeURIComponent(o)}`;M.dataset.mailto=s,M.querySelector(`[data-pr-status]`).textContent=`메일 앱을 열었어요. 열리지 않으면 오른쪽의 주소를 복사해 보내주세요.`,location.href=s}),document.querySelectorAll(`.case`).forEach(e=>{let t=e.querySelector(`.toc`),n=[...e.querySelectorAll(`.q`)];if(!t||!n.length)return;let r=[...t.querySelectorAll(`span`)].map((e,t)=>{let r=document.createElement(`button`);return r.type=`button`,r.className=`toc-item`,r.innerHTML=e.innerHTML,r.addEventListener(`click`,()=>{let e=n[t],r=e.querySelector(`.q-ask`);e.scrollIntoView({behavior:S.matches?`auto`:`smooth`,block:`start`}),r.setAttribute(`tabindex`,`-1`),r.focus({preventScroll:!0})}),e.replaceWith(r),r}),i=e=>r.forEach((t,n)=>n===e?t.setAttribute(`aria-current`,`true`):t.removeAttribute(`aria-current`));i(0);let a=new IntersectionObserver(e=>{e.forEach(e=>{e.isIntersecting&&i(n.indexOf(e.target))})},{rootMargin:`-30% 0px -60% 0px`});n.forEach(e=>a.observe(e))});
+</script>
+  <style>
+:root{--bg:#f9f6ee;--panel:#fffdf8;--panel-2:#ede6f6;--fg:#261e32;--muted:#594f63;--faint:#6b6077;--line:#ddd3e4;--line-2:#bcb0c7;--accent:#59368d;--accent-soft:#eee5ff;--lavender:#e4d6f7;--yellow:#fbd870;--coral:#ff9878;--display:"Space Grotesk", var(--sans)}.top{background:color-mix(in srgb, var(--bg) 94%, transparent);border-bottom:1px solid var(--line)}.top .wrap,.play-home{max-width:1260px}.top .wrap{height:66px}.brand{align-items:center;gap:8px;min-height:44px;display:flex}.brand .brand-mark{background:var(--fg);width:29px;height:29px;color:var(--yellow);font:600 .74rem var(--mono);border-radius:7px;place-items:center;margin:0;display:grid;transform:rotate(-7deg)}.brand .brand-role{color:var(--faint);font:.67rem var(--mono)}.menu{padding:3px}.menu a[aria-current=page]{color:var(--fg);background:var(--lavender)}.mode-switch{border:1.5px solid var(--fg);background:var(--panel);min-height:36px;box-shadow:0 2px 0 var(--fg);font:600 .76rem/1 var(--mono);border-radius:999px;flex:none;align-items:center;gap:6px;padding:4px 11px 4px 8px;transition:transform .15s,box-shadow .15s;display:inline-flex}.mode-switch:hover{box-shadow:0 3px 0 var(--fg);transform:translateY(-1px)}.mode-switch-icon{width:18px;height:18px}.play-home{padding-top:31px}.play-hero{background-color:#f4ebfa;background-image:radial-gradient(#b9a6cf 1px,#0000 1px),linear-gradient(115deg,#fff3d5 0%,#f5edf8 56%,#e8dbfa 100%);background-size:21px 21px,100% 100%;border:1px solid #d7c8e8;border-radius:26px;grid-template-columns:minmax(0,.96fr) minmax(0,1.04fr);align-items:center;gap:clamp(28px,5vw,70px);padding:clamp(24px,4.5vw,65px);display:grid}.play-intro{min-width:0}.play-label{color:var(--accent);font:500 .72rem/1.5 var(--mono);letter-spacing:.07em}.play-intro .play-label{background:var(--panel);border:1px solid #d3c4dc;border-radius:100px;align-items:center;gap:8px;padding:6px 11px;display:inline-flex}.signal-dot,.room-name i{background:#be513c;border-radius:50%;flex:none;width:8px;height:8px;display:inline-block}.play-title{font:700 clamp(3.1rem, 8.6vw, 7.5rem)/.82 var(--display);letter-spacing:-.073em;margin:24px 0 21px}.play-title>span{white-space:nowrap;display:block}.play-title>span:nth-child(2){color:var(--accent)}.title-dot{color:#b7422c}.play-tagline{font-size:clamp(1.05rem,2vw,1.34rem);font-weight:700}.play-description{max-width:38ch;color:var(--muted);margin-top:7px;font-size:.96rem}.intro-actions{flex-wrap:wrap;align-items:center;gap:5px 19px;margin-top:21px;display:flex}.play-jump{width:fit-content;min-height:44px;color:var(--accent);text-underline-offset:4px;align-items:center;gap:6px;font-size:.84rem;font-weight:700;-webkit-text-decoration:underline #baa7d9;text-decoration:underline #baa7d9;display:inline-flex}.play-jump:hover{text-decoration-color:currentColor}.intro-index{color:var(--faint);font:500 .69rem/1.6 var(--mono);border-top:1px solid #d9c9e1;flex-wrap:wrap;align-items:center;gap:5px 14px;margin-top:24px;padding-top:12px;display:flex}.intro-index b{color:var(--fg)}.console{border:2px solid var(--fg);color:#f9eefe;background:#30253f;border-radius:17px;min-width:0;padding:0 9px;scroll-margin-block:76px 12px;box-shadow:0 7px #9d82c2,0 22px 32px -24px #30253f}.console-bar,.console-footer{min-height:40px;font:500 .68rem/1.4 var(--mono);letter-spacing:.035em;justify-content:space-between;align-items:center;gap:8px;padding-inline:7px;display:flex}.room-name{align-items:center;gap:7px;font-weight:500;display:flex}.console-version{color:#d8c7e5}.room-name i{background:var(--yellow);box-shadow:0 0 0 3px #54425e}.console-screen{background:var(--panel);min-height:345px;color:var(--fg);border:1px solid #1d1627;border-radius:9px;align-items:center;padding:14px;display:grid}.console-screen [tabindex="-1"]{scroll-margin-top:100px}.console-screen [tabindex="-1"]:focus{outline:none}.console-welcome h2,.play-stage h2{font-size:clamp(1.13rem,2.25vw,1.5rem);font-weight:700}.console-welcome>p{color:var(--muted);margin:4px 5px 5px;font-size:.83rem}.mascot-wrap{background-color:#e4d6f6;background-image:linear-gradient(#d4c1eb 1px,#0000 1px),linear-gradient(90deg,#d4c1eb 1px,#0000 1px);background-size:18px 18px;border:1px solid #c7b1e5;border-radius:6px;place-items:center;min-height:220px;margin-bottom:12px;display:grid;position:relative;overflow:hidden}.sprite-caption,.sprite-tag{z-index:1;color:#594579;font:500 .59rem/1.3 var(--mono);position:absolute}.sprite-caption{top:9px;left:10px}.sprite-tag{color:var(--fg);background:#fff9ed;border:1px solid #9078a7;border-radius:3px;padding:3px 5px;bottom:9px}.sprite-tag-dev{left:12%;transform:rotate(-4deg)}.sprite-tag-you{bottom:18px;right:12%;transform:rotate(4deg)}.bug-sprite{width:min(100%,450px);height:auto}.sprite-one,.sprite-two{animation:3.2s ease-in-out infinite review-float}.sprite-two{animation-delay:-.8s}@keyframes review-float{50%{transform:translateY(-5px)}}.room-brief{justify-content:space-between;align-items:center;gap:10px;padding-inline:5px;display:flex}.room-count{color:var(--accent);font:600 1.4rem var(--display);background:#f4e9ff;border:1px dashed #aa87c1;border-radius:5px;padding:2px 8px;transform:rotate(-6deg)}.play-button{border:1px solid var(--fg);background:var(--yellow);min-height:44px;color:var(--fg);box-shadow:0 3px 0 var(--fg);border-radius:7px;justify-content:center;align-items:center;gap:10px;padding:8px 13px;font-size:.86rem;font-weight:700;display:inline-flex}.play-button:hover:not(:disabled){background:#ffe59a}.play-button:active:not(:disabled){box-shadow:0 1px 0 var(--fg);transform:translateY(2px)}.play-button:disabled{color:#6f6673;box-shadow:none;cursor:not-allowed;background:#ebe5da;border-color:#b1a8b0}.intro-actions .play-button:not(:disabled){background:var(--fg);color:#fff9eb;box-shadow:0 3px #a78bbb}.intro-actions .play-button:hover:not(:disabled){background:#48335b}.play-lights{gap:5px;display:flex}.play-lights i{background:#81708c;border-radius:9px;width:15px;height:6px}.play-lights i.is-lit{background:var(--yellow)}.play-reset{text-underline-offset:3px;min-height:44px;font-size:.78rem;text-decoration:underline}.console-footer .play-reset{min-height:40px;font-size:.68rem}.console-footer button:focus-visible{outline-color:var(--yellow)}.play-stage{min-width:0;padding:2px;display:flow-root}.play-stage h2{margin-top:4px}.stage-description{color:var(--muted);margin-top:6px;font-size:.83rem;line-height:1.58}.review-message{background:#f7effe;border:1px solid #e1d5ef;border-radius:6px;align-items:flex-start;gap:8px;margin-top:10px;padding:7px 8px;display:flex}.review-message strong{color:var(--accent);font:500 .65rem/1.4 var(--mono);display:block}.review-message p{color:var(--fg);margin-top:2px;font-size:.79rem;line-height:1.55}.review-avatar{width:25px;height:25px;color:var(--accent);font:500 .63rem var(--mono);background:#e0cff4;border-radius:8px;flex:none;place-items:center;display:grid}.stage-ui{background:#f2edf7;border:1px solid #dfd3ed;border-radius:7px;min-height:107px;margin-top:9px;padding:8px}.mock-top{color:#574269;font:500 .67rem/1.4 var(--mono);justify-content:space-between;align-items:center;gap:7px;margin-bottom:6px;display:flex}.mock-empty{text-align:center;border:1px dashed #ab98be;border-radius:5px;justify-items:center;gap:4px;padding:7px;font-size:.81rem;display:grid}.mock-card,.mock-alert,.mock-menu{background:var(--panel);border:1px solid #d9cce4;border-radius:5px;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 8px;padding:5px 7px;font-size:.78rem;display:flex}.mock-alert,.mock-menu{color:#793326;background:#ffeadf;margin-top:4px}.mock-alert.is-snack{color:#fffaf0;background:#483954;margin-block-start:9px}.mock-menu{background:var(--panel);color:var(--accent)}.mock-pill,.mock-action{color:#4e3469;background:#e8ddf8;border-radius:3px;padding:0 5px;font-weight:600}.mock-note{color:var(--muted);font-size:.7rem}.review-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:9px;display:grid}.stage-control{background:var(--panel);text-align:left;border:1px solid #ad9cb7;border-radius:5px;align-items:center;gap:6px;min-height:44px;padding:4px 6px;font-size:.74rem;font-weight:700;display:flex}.stage-control>span{width:20px;height:20px;color:var(--accent);font:500 .68rem var(--mono);background:#eee5fa;border-radius:4px;flex:none;place-items:center;display:grid}.stage-control:hover,.stage-control[aria-pressed=true]{background:#f7e9b9;border-color:#937111}.stage-control[aria-pressed=true]>span{background:var(--fg);color:var(--yellow)}.review-tradeoff{min-height:2.9em;color:var(--muted);margin-top:7px;font-size:.76rem;line-height:1.45}.stage-result{flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:7px;display:flex}.stage-result .play-button{margin-block:1px 3px}.patch-list{gap:5px;margin-top:10px;display:grid}.patch-list li{background:#f3eefb;border:1px solid #e0d4eb;border-radius:6px;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;min-height:49px;padding:5px 8px;font-size:.79rem;line-height:1.4;display:grid}.patch-list strong{display:block}.patch-list a{min-height:28px;color:var(--accent);text-underline-offset:2px;align-items:center;font-size:.74rem;text-decoration:underline;display:inline-flex}.patch-number{color:var(--accent);font:500 .67rem var(--mono)}.edit-patch{min-height:44px;color:var(--accent);text-underline-offset:2px;padding-inline:5px;text-decoration:underline}.release-label{justify-content:space-between;align-items:center;gap:6px;display:flex}.ship-stamp{border:1px dashed var(--fg);background:var(--yellow);font:500 .68rem var(--mono);border-radius:4px;flex:none;padding:2px 5px;animation:.45s cubic-bezier(.21,.75,.29,1.15) both stamp-in;transform:rotate(5deg)}@keyframes stamp-in{0%{opacity:0;transform:scale(1.45)rotate(-12deg)}}.is-shipped{animation:.45s ease-out both ship-in}.is-shipped .patch-list li{background:#f6edca;border-color:#e7d79b}@keyframes ship-in{0%{opacity:.5;transform:translateY(5px)}}.copy-result{color:var(--accent);font-size:.75rem}.copy-fallback{width:100%;color:var(--fg);background:var(--panel);font:.75rem var(--mono);margin-top:4px;padding:4px}.play-strip{border-bottom:1px solid var(--line-2);color:var(--muted);font:500 .73rem/1.5 var(--mono);flex-wrap:wrap;align-items:center;gap:7px 15px;margin-top:15px;padding:9px 0;display:flex}.play-strip b{color:var(--accent);margin-right:3px}.strip-duration{color:var(--faint);margin-left:auto}.case-shelf{margin-top:46px}.play-section-head{justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:17px;display:flex}.play-section-head h2,.team-note h2{margin-top:5px;font-size:clamp(1.26rem,3vw,1.93rem);font-weight:700}.play-section-head .play-jump{flex:none}.case-files{grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;display:grid}.case-file{border:1px solid var(--fg);background:var(--panel);min-width:0;box-shadow:0 4px 0 var(--fg);border-radius:10px;flex-direction:column;padding:8px;transition:transform .2s,box-shadow .2s;display:flex}.case-file:hover{box-shadow:0 8px 0 var(--accent);transform:translateY(-4px)}.file-top{font:500 .67rem/1.4 var(--mono);background:#e2d1fa;border-radius:4px;justify-content:space-between;align-items:center;gap:5px;margin-bottom:7px;padding:6px 8px;display:flex}.case-file:nth-child(2) .file-top{background:#ffd9c9}.case-file:nth-child(3) .file-top{background:#f8e3a0}.case-file img{aspect-ratio:16/9;object-fit:contain;background:#f1f4f9;border-radius:5px;width:100%;height:auto;display:block}.file-copy{flex-direction:column;flex:1;padding:10px 6px 6px;display:flex}.file-copy h3{font:700 1.45rem/1.2 var(--display);letter-spacing:-.035em}.file-copy p{color:var(--muted);margin:4px 0 11px;font-size:.84rem}.file-copy>span{border-top:1px dashed var(--line-2);color:var(--accent);justify-content:space-between;align-items:center;margin-top:auto;padding-top:6px;font-size:.78rem;font-weight:700;display:flex}.file-copy b{font-size:1rem}.team-note{background:#f7edcd;border:1px solid #e4d6ab;border-radius:15px;grid-template-columns:.9fr 1.1fr;align-items:start;gap:clamp(14px,4vw,50px);margin-top:59px;padding:clamp(17px,4vw,45px);display:grid}.team-note .play-jump{margin-top:7px}.handoff{border:1px solid var(--fg);background:var(--panel);min-width:0;box-shadow:4px 4px 0 var(--fg);border-radius:8px}.handoff-file{border-bottom:1px solid var(--fg);background:var(--fg);max-width:none;color:var(--yellow);font:500 .72rem/1.45 var(--mono);border-radius:7px 7px 0 0;justify-content:space-between;gap:8px;padding:9px 11px;display:flex}.handoff-file span{color:#f5eafc}.handoff details+details{border-top:1px solid var(--line)}.handoff summary{cursor:pointer;min-height:44px;padding:10px 11px;font-size:.82rem;font-weight:700}.handoff summary span{color:var(--accent);font:500 .7rem var(--mono);margin-inline:4px}.handoff summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}.handoff details>div{color:var(--muted);padding:0 11px 5px 25px;font-size:.81rem}.handoff details .play-jump{margin-top:0;font-size:.76rem}.play-contact{flex-wrap:wrap;align-items:center;gap:11px 15px;margin-top:24px;display:flex}.play-contact p{flex:1 0 min(230px,100%);font-size:1.01rem;font-weight:700}@media (width<=950px){.play-hero{gap:23px}.play-title{font-size:clamp(3rem,8.8vw,5.3rem)}}@media (width<=760px){.top .wrap{height:56px}.play-home{padding-top:20px}.play-hero{border-radius:16px;grid-template-columns:1fr;padding:clamp(14px,4vw,26px)}.play-title{font-size:clamp(3rem,14vw,6.1rem)}.play-intro{padding-inline:3px}.intro-index{margin-top:9px}.case-shelf,.team-note{margin-top:43px}.case-files{grid-template-columns:repeat(2,minmax(0,1fr))}.team-note{grid-template-columns:1fr}}@media (width<=520px){.brand .brand-role{display:none}.mode-switch{justify-content:center;min-width:36px;padding:4px 8px}.mode-switch-label{display:none}.play-home{padding-inline:14px}.play-hero{gap:16px}.play-title{margin-block:16px 13px}.play-description{font-size:.86rem}.intro-actions{gap:4px 12px;margin-top:10px}.intro-index{padding-top:6px}.console{padding-inline:6px}.console-bar,.console-footer{min-height:35px;padding-inline:4px;font-size:.64rem}.console-screen{min-height:244px;padding:8px}.mascot-wrap{min-height:140px}.strip-duration{flex-basis:100%;margin-left:0}.play-section-head{flex-wrap:wrap;align-items:flex-start;gap:3px}.case-files{grid-template-columns:1fr}}@media (width<=400px){.top .wrap{gap:8px}.brand .brand-mark{display:none}.menu a{padding-inline:7px}}.page{padding-top:40px}.page-head{border-bottom:2px solid var(--fg);justify-content:space-between;align-items:flex-end;gap:22px;margin-bottom:24px;padding-bottom:22px;display:flex}.page-title{font:700 clamp(2.9rem, 7.6vw, 5.8rem)/.86 var(--display);letter-spacing:-.07em;margin:10px 0}.page-title span{color:var(--accent)}.page-title i{color:#b7422c;font-style:normal}.page-sub{max-width:44ch;color:var(--muted);font-size:.95rem}.page-sticker{border:1.5px solid var(--fg);box-shadow:3px 3px 0 var(--fg);font:500 .74rem/1.5 var(--mono);background:#fff3a8;flex:none;padding:10px 14px;transform:rotate(3deg)}.board-stats{flex:none;gap:8px;margin:0;display:flex}.board-stats div{border:1.5px solid var(--fg);background:var(--panel);min-width:82px;box-shadow:0 3px 0 var(--fg);border-radius:10px;padding:8px 12px}.board-stats dt{color:var(--faint);font:500 .66rem var(--mono)}.board-stats dd{font:700 1.7rem/1.1 var(--display);margin:0}.board-filter{flex-wrap:wrap;align-items:center;gap:6px 8px;margin-bottom:20px;display:flex}.filter-label{color:var(--faint);font:500 .7rem var(--mono);letter-spacing:.08em;margin-right:2px}.filter-chip{border:1.5px solid var(--fg);background:var(--panel);border-radius:99px;min-height:38px;padding:4px 13px;font-size:.82rem;font-weight:600;transition:background .15s,transform .15s}.filter-chip:hover{transform:translateY(-1px)}.filter-chip[aria-pressed=true]{background:var(--fg);color:#fff9eb}.filter-status{color:var(--muted);flex-basis:100%;font-size:.78rem}.board{grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:start;gap:16px;display:grid}.col-cards{gap:16px;display:grid}.board-col.is-wide .col-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.board-col{background:#f1e9f9;border:1.5px dashed #b9a6cf;border-radius:16px;min-width:0;padding:12px 12px 16px}.col-head{justify-content:space-between;align-items:center;gap:8px;margin:2px 4px 12px;display:flex}.col-head h3{font:600 .8rem var(--mono);letter-spacing:.06em;align-items:center;gap:7px;display:flex}.col-head span{color:var(--muted);font:500 .7rem var(--mono)}.col-dot{border:1.5px solid var(--fg);border-radius:50%;width:10px;height:10px}.col-dot.is-live{background:#9fdc8a;box-shadow:0 0 0 4px #9fdc8a59}.col-dot.is-presented{background:var(--yellow)}.board-card{border:1.5px solid var(--fg);background:var(--panel);box-shadow:0 4px 0 var(--fg);transform:rotate(var(--tilt,0deg));--tilt:-1.2deg;border-radius:12px;padding:8px;text-decoration:none;transition:transform .2s,box-shadow .2s,opacity .25s,filter .25s;display:block;position:relative}.col-cards>.board-card:nth-child(2){--tilt:.9deg}.board-col:nth-child(2) .board-card{--tilt:-.6deg}.board-card:hover,.board-card:focus-visible{box-shadow:0 9px 0 var(--accent);transform:translateY(-5px)rotate(0)}.board-card.is-dimmed{opacity:.32;filter:grayscale();box-shadow:0 2px 0 var(--line-2);transform:scale(.97)}.card-tape{z-index:1;background:#fbd870d1;width:74px;height:20px;position:absolute;top:-10px;left:50%;transform:translate(-50%)rotate(-4deg)}.is-syncspace .card-tape{background:#c4b0ece6}.is-coachfit .card-tape{background:#ff9878bf}.board-card img{aspect-ratio:16/9;object-fit:contain;background:#f1f4f9;border-radius:7px;width:100%;height:auto}.card-body{padding:10px 6px 4px}.card-id{color:var(--accent);font:500 .66rem var(--mono);letter-spacing:.05em}.card-body h4{font:700 1.5rem/1.2 var(--display);letter-spacing:-.035em;margin-top:2px}.card-desc{color:var(--muted);margin-top:3px;font-size:.84rem}.card-labels{flex-wrap:wrap;gap:5px;margin-top:10px;display:flex}.card-labels li{border:1px solid var(--line-2);font:500 .68rem/1.6 var(--mono);border-radius:99px;padding:1px 8px}.card-labels .is-role{border-color:var(--fg);background:var(--lavender)}.card-pick{background:#fff3c4;border-radius:7px;margin-top:10px;padding:7px 9px;font-size:.8rem}.card-pick b{color:#7a5b00;font:600 .64rem var(--mono);letter-spacing:.05em;display:block}.card-open{border-top:1px dashed var(--line-2);color:var(--accent);justify-content:space-between;margin-top:10px;padding-top:8px;font-size:.8rem;font-weight:700;display:flex}.board-note{color:var(--faint);margin-top:18px;font-size:.78rem}.inventory{border:2px solid var(--fg);background:#2b2140;border-radius:18px;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:16px;padding:16px;display:grid;box-shadow:0 6px #9d82c2}.slots{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;display:grid}.slot{color:#f5ecff;text-align:left;background:#3a2d4d;border:2px solid #54436a;border-radius:12px;align-content:space-between;gap:6px;min-height:132px;padding:12px;transition:transform .15s,background .15s,border-color .15s;display:grid;position:relative}.slot:hover{border-color:#8f78ad;transform:translateY(-2px)}.slot[aria-pressed=true]{border-color:var(--yellow);background:var(--yellow);color:var(--fg);box-shadow:0 0 0 4px #fbd87040}.slot:focus-visible{outline-color:var(--yellow)}.slot-glyph{font:600 1.6rem/1 var(--mono);color:var(--yellow)}.slot[aria-pressed=true] .slot-glyph{color:var(--accent)}.slot-name{font-size:.84rem;font-weight:700;line-height:1.35}.slot-cat{color:#b9a9cc;font:500 .62rem var(--mono);letter-spacing:.06em}.slot[aria-pressed=true] .slot-cat{color:#6a5300}.item-info{border:2px solid var(--fg);background:var(--panel);border-radius:12px;align-self:start;padding:18px}.item-info.is-swapping{animation:.25s ease-out info-in}@keyframes info-in{0%{opacity:.3;transform:translateY(6px)}}.info-cat{color:var(--accent);font:500 .7rem var(--mono);letter-spacing:.05em}.info-name{font:700 1.5rem/1.25 var(--display);letter-spacing:-.03em;margin-top:4px}.info-desc{color:var(--muted);margin-top:8px;font-size:.9rem}.info-label{color:var(--faint);font:500 .68rem var(--mono);margin-top:14px}.info-projects{flex-wrap:wrap;gap:6px;margin-top:6px;display:flex}.info-projects a{border:1.5px solid var(--fg);background:var(--lavender);border-radius:99px;align-items:center;gap:6px;min-height:36px;padding:4px 12px;font-size:.82rem;font-weight:700;text-decoration:none;display:inline-flex}.info-projects a:hover{background:var(--yellow)}.rules{margin-top:52px}.rules-title{margin-top:5px;font-size:clamp(1.2rem,2.8vw,1.7rem);font-weight:700}.rule-grid{grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:14px;display:grid}.rule-card{perspective:900px;text-align:left;width:100%;height:176px;padding:0;display:block;position:relative}.rule-face{border:1.5px solid var(--fg);box-shadow:0 4px 0 var(--fg);backface-visibility:hidden;border-radius:12px;flex-direction:column;gap:6px;padding:16px 18px;transition:transform .5s cubic-bezier(.3,.7,.3,1);display:flex;position:absolute;inset:0}.rule-face.is-front{background:var(--panel)}.rule-face.is-back{background:var(--fg);color:#fff9eb;justify-content:center;transform:rotateY(180deg)}.rule-card[aria-pressed=true] .is-front{transform:rotateY(-180deg)}.rule-card[aria-pressed=true] .is-back{transform:rotateY(0)}.rule-card:hover .is-front{transform:rotateY(-8deg)}.rule-card[aria-pressed=true]:hover .is-front{transform:rotateY(-180deg)}.rule-no{color:var(--accent);font:500 .68rem var(--mono)}.is-back .rule-no{color:var(--yellow)}.rule-face strong{font:700 1.2rem/1.25 var(--display)}.rule-say{color:var(--muted);font-size:.86rem}.rule-hint{color:var(--accent);font:600 .7rem var(--mono);margin-top:auto}.rule-impl{font-size:.95rem;font-weight:600;line-height:1.5}.sheet{grid-template-columns:minmax(250px,320px) minmax(0,1fr);align-items:start;gap:22px;display:grid}.sheet-card{border:2px solid var(--fg);background:var(--panel);box-shadow:6px 6px 0 var(--fg);border-radius:16px;padding:14px;position:sticky;top:86px}.portrait{border:1.5px solid var(--fg);background-color:#e4d6f6;background-image:linear-gradient(#d4c1eb 1px,#0000 1px),linear-gradient(90deg,#d4c1eb 1px,#0000 1px);background-size:16px 16px;border-radius:10px;place-items:center;height:190px;display:grid;position:relative}.portrait svg{width:170px;height:auto;animation:3.2s ease-in-out infinite review-float}.portrait-tag{border:1px solid var(--fg);background:var(--yellow);font:600 .62rem var(--mono);border-radius:4px;padding:1px 6px;position:absolute;top:8px;left:8px}.sheet-name{font:700 1.8rem/1.1 var(--display);letter-spacing:-.03em;margin-top:14px}.sheet-stats{border:1.5px solid var(--fg);border-radius:8px;margin:10px 0 14px;display:grid;overflow:hidden}.sheet-stats div{grid-template-columns:78px minmax(0,1fr);gap:8px;padding:7px 10px;display:grid}.sheet-stats div+div{border-top:1px solid var(--line)}.sheet-stats dt{color:var(--accent);font:500 .66rem/1.9 var(--mono)}.sheet-stats dd{margin:0;font-size:.84rem;font-weight:600}.sheet-cta{width:100%}.sheet-h{font:600 .78rem var(--mono);letter-spacing:.08em;align-items:baseline;gap:8px;margin:4px 0 12px;display:flex}.sheet-h span{color:var(--muted);font-family:var(--sans);letter-spacing:0}.traits{gap:12px;margin-bottom:30px;display:grid}.trait{border:1.5px solid var(--fg);background:var(--panel);box-shadow:0 4px 0 var(--fg);border-radius:12px;padding:16px 18px}.trait:first-child{background:#fff3c4}.trait:nth-child(2){background:#ffe3d8}.trait:nth-child(3){background:#ece2fb}.trait-tag{color:var(--accent);font:500 .66rem var(--mono);letter-spacing:.06em}.trait h4{font:700 1.25rem var(--display);letter-spacing:-.02em;margin:2px 0 4px}.trait p:last-child{color:var(--muted);font-size:.88rem}.quests{gap:10px;margin-bottom:8px;display:grid}.quests li{border:1.5px dashed var(--fg);background:var(--panel);border-radius:12px;gap:2px;padding:14px 16px;display:grid}.quest-state{background:var(--fg);width:fit-content;color:var(--yellow);font:500 .64rem/1.7 var(--mono);border-radius:99px;padding:1px 8px}.quests strong{margin-top:4px;font-size:1rem}.quests p{color:var(--muted);font-size:.86rem}.pr-layout{grid-template-columns:minmax(0,1.25fr) minmax(0,.85fr);align-items:start;gap:18px;display:grid}.pr-card{border:2px solid var(--fg);background:var(--panel);box-shadow:6px 6px 0 var(--fg);border-radius:16px;gap:16px;padding:20px;display:grid}.pr-branch{border-bottom:1.5px dashed var(--line-2);flex-wrap:wrap;align-items:center;gap:8px;padding-bottom:14px;display:flex}.branch{background:var(--lavender);font:500 .76rem/1.7 var(--mono);border-radius:6px;padding:2px 10px}.branch.is-base{background:var(--fg);color:var(--yellow)}.branch-arrow{font-family:var(--mono)}.pr-ok{color:#2f6b23;align-items:center;gap:6px;margin-left:auto;font-size:.76rem;font-weight:600;display:inline-flex}.pr-ok:before{content:"";background:#9fdc8a;border:1.5px solid #2f6b23;border-radius:50%;width:9px;height:9px}.pr-type{border:0;flex-wrap:wrap;gap:8px;margin:0;padding:0;display:flex}.pr-type legend{margin-bottom:8px;padding:0;font-size:.86rem;font-weight:700}.pr-type label{position:relative}.pr-type input{opacity:0;width:1px;height:1px;position:absolute}.pr-type span{border:1.5px solid var(--fg);background:var(--panel);cursor:pointer;border-radius:99px;align-items:center;min-height:38px;padding:4px 13px;font-size:.82rem;font-weight:600;display:inline-flex}.pr-type input:checked+span{background:var(--yellow);box-shadow:0 2px 0 var(--fg)}.pr-type input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}.pr-field{gap:6px;display:grid}.pr-field label{font-size:.86rem;font-weight:700}.pr-field label span{color:var(--faint);font-weight:400}.pr-field input,.pr-field textarea{border:1.5px solid var(--fg);width:100%;min-height:44px;color:var(--fg);font:inherit;resize:vertical;background:#fffaf0;border-radius:9px;padding:10px 12px}.pr-field input:focus,.pr-field textarea:focus{outline:2px solid var(--accent);outline-offset:1px}.pr-actions{flex-wrap:wrap;align-items:center;gap:8px 14px;display:flex}.pr-hint{color:var(--muted);font-size:.78rem}.pr-side{gap:14px;display:grid}.side-box{border:1.5px solid var(--fg);background:var(--panel);box-shadow:0 4px 0 var(--fg);border-radius:14px;padding:16px}.side-label{color:var(--accent);font:500 .68rem var(--mono);letter-spacing:.06em;margin-bottom:10px}.reviewer{align-items:center;gap:10px;margin-bottom:12px;display:flex}.rev-avatar{border:1.5px solid var(--fg);background:var(--yellow);width:42px;height:42px;font:700 .8rem var(--mono);border-radius:12px;flex:none;place-items:center;display:grid;transform:rotate(-5deg)}.reviewer p{color:var(--muted);font-size:.84rem}.side-box .copy{border:1.5px solid var(--fg);background:var(--fg);color:#fff9eb;box-shadow:0 2px 0 var(--accent);border-radius:8px}.repo-list{gap:8px;margin-bottom:6px;display:grid}.repo-list li{background:var(--bg);border-radius:9px;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 10px;padding:8px 10px;display:flex}.repo-list strong{font-size:.88rem}.repo-list span{flex-wrap:wrap;gap:4px 10px;display:flex}.repo-list a,.repo-list em{min-height:30px;color:var(--accent);font:600 .74rem var(--mono);text-underline-offset:3px;align-items:center;text-decoration:underline;display:inline-flex}.repo-list em{color:var(--faint);font-style:normal;text-decoration:none}.case{padding-top:40px;position:relative}.case .back{border:1.5px solid var(--fg);background:var(--panel);min-height:38px;box-shadow:0 2px 0 var(--fg);color:var(--fg);font:600 .76rem var(--mono);border-radius:99px;align-items:center;padding:4px 13px;display:inline-flex}.case .back:hover{background:var(--lavender);color:var(--fg)}.case-eyebrow{margin-top:22px;display:block}.case .h-page{max-width:15ch;font:700 clamp(2.2rem, 5.6vw, 4rem)/1.02 var(--display);letter-spacing:-.05em;margin-top:8px}.case-stamp{color:#b7422c;font:700 .9rem var(--mono);letter-spacing:.08em;opacity:.85;border:3px solid #b7422c;border-radius:6px;padding:8px 14px;position:absolute;top:74px;right:24px;transform:rotate(8deg)}.case .evidence{border:2px solid var(--fg);box-shadow:5px 5px 0 var(--fg);border-radius:14px}.case .toc{gap:3px}.toc-item{width:100%;min-height:38px;color:var(--muted);text-align:left;border-radius:8px;align-items:center;gap:10px;padding:6px 10px;font-size:.82rem;transition:background .15s,color .15s;display:flex}.toc-item b{color:var(--faint);font:400 .72rem var(--mono)}.toc-item:hover{background:var(--panel-2);color:var(--fg)}.toc-item[aria-current=true]{background:var(--lavender);box-shadow:inset 3px 0 0 var(--accent);color:var(--fg);font-weight:700}.toc-item[aria-current=true] b{color:var(--accent)}.case .q{border:1.5px solid var(--fg);background:var(--panel);box-shadow:4px 4px 0 var(--fg);border-radius:14px;margin-bottom:18px;padding:22px 24px;scroll-margin-top:86px}.case .q-no{border:1.5px solid var(--fg);background:var(--yellow);width:30px;height:30px;color:var(--fg);border-radius:50%;place-items:center;font-weight:600;display:inline-grid}.case .q-ask:focus{outline:none}.case .q:nth-of-type(2n) .q-no{background:var(--lavender)}.case .dec>div{border-color:var(--line-2);background:var(--bg)}.case .dec .pick{border:1.5px solid var(--fg);background:#fff1b8}.case .dec .pick .lb{color:#7a5b00}@media (width<=1000px){.board{grid-template-columns:1fr}}@media (width<=860px){.page-head{flex-direction:column;align-items:flex-start}.inventory,.sheet{grid-template-columns:1fr}.sheet-card{position:static}.pr-layout{grid-template-columns:1fr}}@media (width<=640px){.page,.case{padding-top:26px}.board-stats div{flex:1;min-width:0}.board-col.is-wide .col-cards{grid-template-columns:1fr}.board .board-col .board-card{--tilt:0deg}.slots{grid-template-columns:repeat(2,minmax(0,1fr))}.slot{min-height:112px}.rule-card{height:150px}.case-stamp{margin-top:12px;font-size:.76rem;display:inline-block;position:static;transform:rotate(-2deg)}.case .q{padding:18px 16px}.pr-ok{margin-left:0}}
+
+</style>
+<style>
+  /* c반놈들: 실제 모바일 화면 쇼케이스 */
+  .case .evidence.showcase{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:clamp(24px,5vw,60px);padding:clamp(22px,4vw,44px);background-color:#efe6fa;background-image:linear-gradient(#e2d4f3 1px,transparent 1px),linear-gradient(90deg,#e2d4f3 1px,transparent 1px);background-size:22px 22px}
+  .showcase .phone{width:260px;padding:9px;background:var(--fg);border-radius:40px;box-shadow:8px 8px 0 #9d82c2;margin:0}
+  .case .showcase .phone img{display:block;width:100%;height:auto;max-height:none;aspect-ratio:auto;object-fit:fill;border:0;border-radius:32px;background:#fff}
+  .case .showcase figcaption{padding:0;display:grid;gap:12px;font-size:.92rem;color:var(--muted)}
+  .showcase .ev-kicker{justify-self:start;font:500 .68rem/1.6 var(--mono);letter-spacing:.06em;color:var(--fg);background:var(--yellow);border:1.5px solid var(--fg);border-radius:99px;padding:2px 10px}
+  .case .showcase figcaption strong{display:block;margin:0;font:700 clamp(1.3rem,2.6vw,1.7rem)/1.25 var(--display);letter-spacing:-.03em;color:var(--fg)}
+  .showcase .ev-points{display:grid;gap:8px;margin-top:4px}
+  .showcase .ev-points li{display:flex;align-items:baseline;gap:10px;background:var(--panel);border:1.5px solid var(--fg);border-radius:10px;padding:10px 14px;color:var(--fg);font-size:.88rem;line-height:1.5}
+  .showcase .ev-points b{flex:none;font:600 .72rem var(--mono);color:var(--accent)}
+  @media (max-width:640px){.case .evidence.showcase{grid-template-columns:1fr;justify-items:center;padding:20px 16px}.showcase .phone{width:min(240px,100%)}.case .showcase figcaption{justify-self:stretch}}
+</style>
+<style>
+  /* Syncspace: 실제 웹 화면 브라우저 쇼케이스 */
+  .case .evidence.browser-show{display:grid;gap:clamp(18px,3vw,28px);padding:clamp(20px,4vw,40px);background-color:#efe6fa;background-image:linear-gradient(#e2d4f3 1px,transparent 1px),linear-gradient(90deg,#e2d4f3 1px,transparent 1px);background-size:22px 22px}
+  .browser-show .bw{border:2px solid var(--fg);border-radius:14px;background:var(--panel);box-shadow:8px 8px 0 #9d82c2;overflow:hidden;margin:0}
+  .browser-show .bw-bar{display:flex;align-items:center;gap:12px;padding:9px 14px;background:var(--fg);color:#f5eafc;font:500 .72rem var(--mono)}
+  .browser-show .bw-dots{display:flex;gap:6px;flex:none}
+  .browser-show .bw-dots i{width:11px;height:11px;border-radius:50%;border:1.5px solid #f5eafc}
+  .browser-show .bw-dots i:nth-child(1){background:#ff9878}.browser-show .bw-dots i:nth-child(2){background:#fbd870}.browser-show .bw-dots i:nth-child(3){background:#cfe8c9}
+  .browser-show .bw-url{flex:1;min-width:0;max-width:420px;margin-inline:auto;background:#3c2f4b;border-radius:99px;padding:3px 14px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .case .browser-show .bw img{display:block;width:100%;height:auto;max-height:none;aspect-ratio:auto;object-fit:fill;border:0;border-radius:0;background:#fff}
+  .case .browser-show figcaption{padding:0;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:12px 28px;align-items:start;color:var(--muted);font-size:.92rem}
+  .browser-show .ev-kicker{justify-self:start;font:500 .68rem/1.6 var(--mono);letter-spacing:.06em;color:var(--fg);background:var(--yellow);border:1.5px solid var(--fg);border-radius:99px;padding:2px 10px}
+  .case .browser-show figcaption strong{display:block;margin:8px 0 6px;font:700 clamp(1.3rem,2.6vw,1.7rem)/1.25 var(--display);letter-spacing:-.03em;color:var(--fg)}
+  .browser-show .ev-points{display:grid;gap:8px}
+  .browser-show .ev-points li{display:flex;align-items:baseline;gap:10px;background:var(--panel);border:1.5px solid var(--fg);border-radius:10px;padding:10px 14px;color:var(--fg);font-size:.88rem;line-height:1.5}
+  .browser-show .ev-points b{flex:none;font:600 .72rem var(--mono);color:var(--accent)}
+  @media (max-width:760px){.case .browser-show figcaption{grid-template-columns:1fr}.browser-show .bw-url{font-size:.64rem}}
+  @media (max-width:640px){.case .evidence.browser-show{padding:16px 12px}.browser-show .bw{box-shadow:5px 5px 0 #9d82c2}}
+</style>
+<style>
+  /* 홈 · Work board 카드: 실제 화면을 기기 프레임에 담기 */
+  .cf-media{aspect-ratio:16/9;border-radius:6px;overflow:hidden;display:grid;place-items:center;padding:12px 18px;background-color:#efe6fa;background-image:linear-gradient(#e2d4f3 1px,transparent 1px),linear-gradient(90deg,#e2d4f3 1px,transparent 1px);background-size:16px 16px}
+  .cf-media.is-phone{background-color:#fbf1c9;background-image:linear-gradient(#f1e3a8 1px,transparent 1px),linear-gradient(90deg,#f1e3a8 1px,transparent 1px)}
+  .cf-media.is-full{padding:0;display:block;background:#10141f}
+  .case-file .cf-media img,.board-card .cf-media img{display:block;width:100%;height:auto;aspect-ratio:auto;object-fit:fill;border-radius:0;background:none}
+  .case-file .cf-media.is-full img,.board-card .cf-media.is-full img{height:100%;object-fit:cover}
+  .mini-bw{width:100%;border:1.5px solid var(--fg);border-radius:7px;overflow:hidden;background:#fff;box-shadow:4px 4px 0 #9d82c2}
+  .mini-bar{display:flex;gap:4px;padding:5px 7px;background:var(--fg)}
+  .mini-bar i{width:6px;height:6px;border-radius:50%;background:#ff9878}
+  .mini-bar i:nth-child(2){background:#fbd870}.mini-bar i:nth-child(3){background:#cfe8c9}
+  .cf-media.is-phone{position:relative}
+  .mini-phone{position:absolute;top:12px;bottom:12px;left:50%;transform:translateX(-50%);padding:4px;background:var(--fg);border-radius:14px;box-shadow:4px 4px 0 #d9bd55}
+  .case-file .cf-media .mini-phone img,.board-card .cf-media .mini-phone img{width:auto;height:100%;border-radius:10px}
+</style>
+<style>
+  .cf-media.is-peach,.case .evidence.browser-show.is-peach{background-color:#fff0e8;background-image:linear-gradient(#ffdccb 1px,transparent 1px),linear-gradient(90deg,#ffdccb 1px,transparent 1px)}
+  .cf-media.is-peach .mini-bw,.browser-show.is-peach .bw{box-shadow:6px 6px 0 #f2a283}
+  .cf-media.is-peach .mini-bw{box-shadow:4px 4px 0 #f2a283}
+</style>
+<style>
+  .cf-media.is-yellow,.case .evidence.browser-show.is-yellow{background-color:#fbf1c9;background-image:linear-gradient(#f1e3a8 1px,transparent 1px),linear-gradient(90deg,#f1e3a8 1px,transparent 1px)}
+  .browser-show.is-yellow .bw{box-shadow:6px 6px 0 #d9bd55}
+  .cf-media.is-yellow .mini-bw{box-shadow:4px 4px 0 #d9bd55}
+</style>
+<style>
+  /* 리뷰 룸: 살아 움직이는 두 캐릭터 */
+  .bug-sprite .eye{transform-box:fill-box;transform-origin:center;animation:blink 4.2s infinite}
+  .bug-sprite .eye-2{animation-delay:-1.7s;animation-duration:5.1s}
+  .portrait .eye{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}
+  @keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+  .bug-sprite .spark{transform-box:fill-box;transform-origin:center;animation:spark 2.6s ease-in-out infinite}
+  @keyframes spark{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.25) rotate(18deg)}}
+  .bug-sprite .link-line{animation:dash 1.6s linear infinite}
+  @keyframes dash{to{stroke-dashoffset:-20}}
+  .sprite-one.is-talking,.sprite-two.is-talking{animation:talk .5s ease-in-out infinite}
+  @keyframes talk{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+  .say{position:absolute;z-index:2;top:30px;max-width:46%;background:#fffdf8;color:var(--fg);border:1.5px solid var(--fg);border-radius:12px;padding:6px 10px;font:600 .76rem/1.4 var(--sans);box-shadow:3px 3px 0 #9d82c2;opacity:0;transform:translateY(6px) scale(.92);transition:opacity .2s,transform .2s;pointer-events:none;white-space:nowrap}
+  .say::after{content:"";position:absolute;bottom:-7px;width:11px;height:11px;background:#fffdf8;border-right:1.5px solid var(--fg);border-bottom:1.5px solid var(--fg)}
+  .say-dev{left:12%}.say-dev::after{left:22px;transform:rotate(45deg)}
+  .say-you{right:10%;top:26px;background:#fff3c4}.say-you::after{right:22px;transform:rotate(45deg);background:#fff3c4}
+  .say.is-on{opacity:1;transform:none}
+  .say .dots{display:inline-flex;gap:3px;padding:3px 2px}
+  .say .dots i{width:5px;height:5px;border-radius:50%;background:var(--fg);animation:dot 1s infinite}
+  .say .dots i:nth-child(2){animation-delay:.15s}.say .dots i:nth-child(3){animation-delay:.3s}
+  @keyframes dot{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+  @media (width<=520px){.say{font-size:.66rem;padding:3px 8px;top:22px;max-width:none}.say-dev{left:6%}.say-you{top:20px;right:5%}}
+</style>
+<style>
+  /* 페이지 제목 강조 단어를 OS 바탕화면 색으로 */
+  .page-title span{color:#f2785c;background:linear-gradient(180deg,#f6a06d 0%,#f2785c 55%,#e0605b 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .page-title i{color:#fbd870;-webkit-text-fill-color:#fbd870;-webkit-text-stroke:2px #261e32}
+</style>
+<style>
+  /* OS와 같은 분위기: 메뉴바 · 점 무늬 · 노을 선 · 독 */
+  body{background-color:#f9f6ee;background-image:radial-gradient(#261e321c 1.2px,transparent 1.2px);background-size:22px 22px;background-attachment:fixed}
+  .top{background:#fffdf8;border-bottom:2px solid #261e32;position:sticky}
+  .top::after{content:"";position:absolute;left:0;right:0;top:100%;height:5px;background:linear-gradient(90deg,#f6a06d,#f2785c 50%,#e0605b)}
+  .top .wrap{height:44px;max-width:none;padding-inline:14px;justify-content:space-between}
+  .brand{font:600 .8rem var(--mono);gap:10px}
+  .brand .brand-mark{width:26px;height:24px;font-size:.66rem;border-radius:6px;transform:none}
+  .brand .brand-role{font:500 .76rem var(--mono);color:#5b5163}
+  .menubar-right{display:flex;align-items:center;gap:14px;font:500 .76rem var(--mono)}
+  .os-link{border:1.5px solid #261e32;background:#fbd870;border-radius:99px;min-height:28px;padding:0 10px;display:inline-flex;align-items:center;font-weight:600;white-space:nowrap}
+  .os-link:hover{background:#ffe59a}
+  .menubar-clock{white-space:nowrap}
+  main{padding-bottom:96px}
+  .dock{position:fixed;z-index:60;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:flex-end;gap:6px;padding:7px 10px;background:#fffdf8eb;border:2px solid #261e32;border-radius:18px;box-shadow:0 5px 0 #261e32}
+  .dock-item{position:relative;display:grid;place-items:center;width:50px;height:50px;border-radius:12px;transition:transform .15s}
+  .dock-item:hover{transform:translateY(-5px)}
+  .dock-item .icon{width:40px;height:40px;display:block}
+  .dock-item .icon svg{width:100%;height:100%}
+  .dock-item[aria-current=page]::after{content:"";position:absolute;bottom:-5px;width:5px;height:5px;border-radius:50%;background:#261e32}
+  .dock-tip{position:absolute;bottom:calc(100% + 10px);background:#261e32;color:#fffdf8;font:500 .7rem var(--mono);white-space:nowrap;border-radius:5px;padding:2px 8px;opacity:0;pointer-events:none;transition:opacity .12s}
+  .dock-item:hover .dock-tip,.dock-item:focus-visible .dock-tip,.dock-item[aria-current=page] .dock-tip{opacity:1}
+  .dock-item[aria-current=page] .dock-tip{opacity:0}.dock-item[aria-current=page]:hover .dock-tip{opacity:1}
+  .dock-divider{width:1.5px;align-self:stretch;margin:4px 2px;background:#c9bdd3}
+  footer{padding-bottom:100px}
+  @media (width<=640px){.menubar-clock{display:none}.brand{font-size:.74rem}.brand .brand-role{display:inline;font-size:.7rem}.dock{gap:2px;padding:6px 8px;bottom:10px}.dock-item{width:46px;height:46px}.dock-item .icon{width:34px;height:34px}}
+  @media (width<=370px){.brand .brand-role{display:none}}
+</style>
+<style>
+  /* Work board 칼럼: OS 노을색을 옅게 */
+  .board-col{background-color:#fff3ec;background-image:radial-gradient(#e0605b33 1.2px,transparent 1.2px);background-size:22px 22px;border:1.5px dashed #f2785c}
+  .board-col .col-head h3,.board-col .col-head span{color:#261e32}
+  .board-col .col-head span{color:#b4503a}
+</style>
+</head>
+<body>
+
+<button type="button" class="skip" onclick="var m=document.getElementById('main');if(m)m.focus();">본문으로 건너뛰기</button>
+<header class="top">
+  <div class="wrap">
+    <a href="index.html" class="brand"><span class="brand-mark" aria-hidden="true">YH</span> HeeHo OS<span class="brand-role" id="active-app"> / Work board</span></a>
+    <div class="menubar-right">
+      <a class="os-link" href="index.html">바탕화면으로<span aria-hidden="true"> ↗</span></a>
+      <time class="menubar-clock" id="clock"></time>
+    </div>
+  </div>
+</header>
+
+<main id="main" tabindex="-1" style="outline:none">
+
+<!-- ================= PROJECTS: WORK BOARD ================= -->
+<section class="view wrap page" data-view="projects" hidden>
+  <header class="page-head">
+    <div>
+      <p class="play-label">01 / WORK BOARD</p>
+      <h2 class="page-title" lang="en">Work <span>board<i>.</i></span></h2>
+      <p class="page-sub">제 프로젝트를 칸반 보드에 붙여뒀어요. 카드를 열면 케이스 스터디로 이어져요.</p>
+    </div>
+    <dl class="board-stats" aria-label="보드 요약">
+      <div><dt>카드</dt><dd>3</dd></div>
+      <div><dt>라이브 데모</dt><dd>2</dd></div>
+      <div><dt>팀 프로젝트</dt><dd>3</dd></div>
+    </dl>
+  </header>
+
+  <div class="board-filter" role="group" aria-label="프로젝트 필터">
+    <span class="filter-label" aria-hidden="true">FILTER</span>
+    <button type="button" class="filter-chip" data-filter="all" aria-pressed="true">전체</button>
+    <button type="button" class="filter-chip" data-filter="web" aria-pressed="false">Web</button>
+    <button type="button" class="filter-chip" data-filter="app" aria-pressed="false">App</button>
+    <button type="button" class="filter-chip" data-filter="team" aria-pressed="false">팀 프로젝트</button>
+    <button type="button" class="filter-chip" data-filter="full" aria-pressed="false">기획부터 배포까지</button>
+    <p class="filter-status" data-filter-status role="status">카드 3개를 모두 보고 있어요.</p>
+  </div>
+
+  <div class="board" data-board>
+    <section class="board-col is-wide" aria-labelledby="col-live">
+      <header class="col-head"><h3 id="col-live"><i class="col-dot is-live" aria-hidden="true"></i>LIVE</h3><span>운영 중 · 2</span></header>
+      <div class="col-cards">
+        <a class="board-card is-syncspace" href="#project-syncspace" data-tags="web team full">
+          <span class="card-tape" aria-hidden="true"></span>
+          <div class="cf-media is-web"><div class="mini-bw"><span class="mini-bar" aria-hidden="true"><i></i><i></i><i></i></span><img src="img/syncspace.png" alt="" loading="lazy" width="1905" height="905"></div></div>
+          <div class="card-body">
+            <p class="card-id">FILE 01 · TEAM WEB APP</p>
+            <h4>Syncspace</h4>
+            <p class="card-desc">칸반 · 캘린더 · 진행률 · 팀 채팅을 모은 협업 웹앱. 2026 신구 엑스포 전시 후 운영 중</p>
+            <ul class="card-labels"><li class="is-role">4인 팀 · 칸반 · 캘린더</li><li>JavaScript</li><li>Tailwind CSS</li><li>Firestore</li></ul>
+            <p class="card-pick"><b>보여줄 판단</b>터치 환경에서 드래그를 대신할 방법</p>
+            <span class="card-open">케이스 스터디 열기 <b aria-hidden="true">→</b></span>
+          </div>
+        </a>
+        <a class="board-card is-cban" href="#project-cban" data-tags="web team full">
+          <span class="card-tape" aria-hidden="true"></span>
+          <div class="cf-media is-web is-yellow"><div class="mini-bw"><span class="mini-bar" aria-hidden="true"><i></i><i></i><i></i></span><img src="img/cban-live.jpg" alt="" loading="lazy" width="1900" height="913"></div></div>
+          <div class="card-body">
+            <p class="card-id">FILE 03 · COMMUNITY PWA</p>
+            <h4>c반놈들</h4>
+            <p class="card-desc">게시판 · 채팅 · 투표 · 미니게임을 모은 학급 커뮤니티</p>
+            <ul class="card-labels"><li class="is-role">4인 팀 · 구현 대부분 담당</li><li>JavaScript</li><li>Firebase</li><li>Figma</li></ul>
+            <p class="card-pick"><b>보여줄 판단</b>Figma 스킨을 전체 화면에 한 번에 적용한 방법</p>
+            <span class="card-open">케이스 스터디 열기 <b aria-hidden="true">→</b></span>
+          </div>
+        </a>
+      </div>
+    </section>
+    <section class="board-col" aria-labelledby="col-presented">
+      <header class="col-head"><h3 id="col-presented"><i class="col-dot is-presented" aria-hidden="true"></i>PRESENTED</h3><span>발표 완료 · 1</span></header>
+      <div class="col-cards">
+        <a class="board-card is-coachfit" href="#project-coachfit" data-tags="app team">
+          <span class="card-tape" aria-hidden="true"></span>
+          <div class="cf-media is-web is-peach"><div class="mini-bw"><span class="mini-bar" aria-hidden="true"><i></i><i></i><i></i></span><img src="img/coachfit-live.jpg" alt="" loading="lazy" width="1894" height="912"></div></div>
+          <div class="card-body">
+            <p class="card-id">FILE 02 · FLUTTER APP</p>
+            <h4>CoachFit</h4>
+            <p class="card-desc">운동 기록과 AI 코칭 모바일 앱. KAICTS 2026 추계학술대회 논문 발표 완료. 배포까지 마쳤고, 지금은 외부 API 만료로 데모가 멈춰 있어요</p>
+            <ul class="card-labels"><li class="is-role">2인 팀 · 앱 화면</li><li>Flutter</li><li>Dart</li><li>fl_chart</li></ul>
+            <p class="card-pick"><b>보여줄 판단</b>썸네일을 뺐다가 다시 넣은 과정</p>
+            <span class="card-open">케이스 스터디 열기 <b aria-hidden="true">→</b></span>
+          </div>
+        </a>
+      </div>
+    </section>
+  </div>
+  <p class="board-note">카드 사진은 모두 실제 실행 화면이에요. CoachFit은 외부 API 만료로 지금은 데모를 운영하지 않아요.</p>
+</section>
+
+<!-- ================= DETAIL: SYNCSPACE ================= -->
+<section class="view wrap case" data-view="project-syncspace" data-parent="projects" hidden>
+  <a class="back" href="#projects">← Work board</a>
+  <span class="eyebrow case-eyebrow">CASE FILE 01</span><span class="case-stamp" aria-hidden="true">LIVE · 운영 중</span>
+  <h2 class="h-page" style="margin-top:6px">Syncspace — 팀 협업 웹앱</h2>
+  <p class="lead">프레임워크 없이 JavaScript로 만든 단일 페이지 앱입니다. 4인 팀의 졸업 작품으로 개발했고, 지금도 운영 중입니다. 저는 칸반 · 캘린더 화면과 Firebase 연동을 맡았습니다.</p>
+  <div class="chips" style="margin-top:14px"><span class="badge team">4인 팀</span><span class="badge mine">칸반 · 캘린더 · Firebase 연동</span><span class="badge team">운영 중</span><span class="chip">JavaScript</span><span class="chip">Tailwind CSS</span><span class="chip">Firestore</span></div>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:18px"><a class="btn pri" href="https://syncspace1-b39f5.web.app/" target="_blank" rel="noopener">Live Demo ↗</a><a class="btn sec" href="https://github.com/OOKR506/syncspace-collab-platform" target="_blank" rel="noopener">Code ↗</a></div>
+  <figure class="evidence browser-show">
+    <div class="bw">
+      <div class="bw-bar" aria-hidden="true"><span class="bw-dots"><i></i><i></i><i></i></span><span class="bw-url">syncspace1-b39f5.web.app</span></div>
+      <img src="img/syncspace-live.png" alt="배포된 Syncspace 데스크톱 화면: 프로젝트 사이드바와 작업 공간" loading="eager" width="1440" height="900">
+    </div>
+    <figcaption>
+      <div>
+        <span class="ev-kicker">LIVE · WEB</span>
+        <strong>실제 배포 화면 · 데스크톱</strong>
+        <p>한 프로젝트의 작업과 일정을 왼쪽 메뉴 하나로 오가며 관리하는 작업 공간입니다.</p>
+      </div>
+      <ol class="ev-points">
+        <li><b>01</b>왼쪽 메뉴에서 할 일 목록(칸반) · 캘린더 · 진행률 · 팀 채팅으로 이동</li>
+        <li><b>02</b>사이드바 맨 위에서 프로젝트를 바꿔 작업과 일정을 따로 관리</li>
+        <li><b>03</b>상단에 검색(Ctrl K)과 새 작업 버튼을 고정</li>
+      </ol>
+    </figcaption>
+  </figure>
+
+  <div class="pd">
+    <aside class="toc" aria-label="이 페이지의 질문 8개">
+      <span><b>01</b>Overview</span><span><b>02</b>Problem</span><span><b>03</b>My Role</span><span><b>04</b>Flow &amp; UI</span><span><b>05</b>Implementation</span><span><b>06</b>Challenge</span><span><b>07</b>Validation</span><span><b>08</b>Result</span>
+    </aside>
+    <div>
+      <div class="q"><div class="q-head"><span class="q-no">01</span><span class="q-name">OVERVIEW</span><h3 class="q-ask">무엇을 만들었는가?</h3></div>
+        <p class="muted">팀 프로젝트의 작업 · 일정 · 대화를 한곳에서 관리하는 웹앱입니다. 대시보드, 칸반, 캘린더, 파트별 진행률, 채팅 등으로 구성되며 2026 신구 엑스포에 전시했습니다. 이 페이지는 제가 맡은 칸반과 캘린더, 그리고 두 화면이 쓰는 Firebase 연동을 다룹니다.</p></div>
+
+      <div class="q"><div class="q-head"><span class="q-no">02</span><span class="q-name">PROBLEM</span><h3 class="q-ask">왜 만들어야 했는가?</h3></div>
+        <ul class="dots">
+          <li>팀 프로젝트를 할 때마다 작업 현황과 일정이 여러 도구에 흩어짐</li>
+          <li>작업의 마감일과 팀 일정을 따로 보면 겹치는 날을 놓치기 쉬움</li>
+          <li>칸반은 휴대폰에서도 써야 하는데 세 열이 한 화면에 들어가지 않음</li>
+        </ul></div>
+
+      <div class="q"><div class="q-head"><span class="q-no">03</span><span class="q-name">MY ROLE</span><h3 class="q-ask">내가 한 일은 무엇인가?</h3></div>
+        <div class="ba">
+          <div class="b"><span class="lb">한 줄 요약</span><p class="muted">팀 프로젝트에서 칸반보드와 캘린더 제작, Firebase 사용</p></div>
+          <div class="a"><span class="lb">구체적인 기여</span><ul class="dots">
+            <li><strong>칸반</strong> — 3열 보드, 드래그 이동, 검색 · 우선순위 필터 · 정렬, 열마다 다른 빈 화면 문구</li>
+            <li><strong>칸반 모바일</strong> — 열 전환 탭과 터치용 상태 변경 메뉴</li>
+            <li><strong>캘린더</strong> — 월간 달력과 주간 목록, 일정과 작업 마감일을 한 달력에 표시</li>
+            <li><strong>Firebase 연동</strong> — 작업 · 일정의 생성 · 조회 · 수정 · 삭제 모듈</li>
+          </ul></div>
+        </div>
+        <p class="faint" style="font-size:.84rem">대시보드, 채팅, 진행률 등 나머지 화면은 팀원들이 담당했습니다. 개발 과정에서 Claude와 협업했습니다.</p></div>
+
+      <div class="q"><div class="q-head"><span class="q-no">04</span><span class="q-name">FLOW &amp; UI</span><h3 class="q-ask">사용자는 어떻게 이동하는가?</h3></div>
+        <div class="dec">
+          <div><span class="lb">1</span><p>칸반에서 작업 추가</p></div>
+          <div><span class="lb">2</span><p>카드를 끌거나 메뉴로 상태 변경</p></div>
+          <div><span class="lb">3</span><p>캘린더에서 마감일과 일정을 함께 확인</p></div>
+          <div><span class="lb">4</span><p>빈 날짜를 눌러 일정 추가</p></div>
+        </div>
+        <ul class="dots">
+          <li>1024px 이상에서는 할 일 · 진행 중 · 완료 세 열을 나란히 표시</li>
+          <li>그보다 좁으면 한 열만 보여주고, 상단 탭에서 열을 전환. 탭에는 열마다 작업 개수를 표시</li>
+          <li>달력의 하루 칸에는 두 개까지 보여주고 나머지는 "+N개"로 접음</li>
+        </ul></div>
+
+      <div class="q"><div class="q-head"><span class="q-no">05</span><span class="q-name">IMPLEMENTATION</span><h3 class="q-ask">어떤 구조로 구현했는가?</h3></div>
+        <ul class="dots">
+          <li><strong>칸반 렌더</strong> — 작업을 불러와 검색어 · 우선순위 · 즐겨찾기로 거르고, 정렬한 뒤 상태별로 나눠 열을 그림</li>
+          <li><strong>조용한 다시 그리기</strong> — 처음 열 때만 스켈레톤을 보여주고, 열 전환이나 검색 중에는 스켈레톤 없이 갱신해 깜빡임을 없앰</li>
+          <li><strong>달력 데이터 합치기</strong> — 일정과 마감일이 있는 작업을 날짜별 맵 하나로 모아 같은 칸에 그림. 작업은 완료 여부로 색을 구분</li>
+          <li><strong>Firebase 응답 통일</strong> — 모든 연동 함수가 <code>{ success, … }</code> 형태로 돌려줘 화면 쪽은 성공 여부만 보고 토스트를 띄움</li>
+        </ul>
+        <pre><span class="c">// firebase-calendar.js — 달력을 주 단위 배열로 생성</span>
+<span class="k">function</span> ssGenerateCalendar(year, month) {
+  <span class="k">var</span> firstDay = <span class="k">new</span> Date(year, month, 1).getDay();
+  <span class="k">var</span> daysInMonth = <span class="k">new</span> Date(year, month + 1, 0).getDate();
+  <span class="k">var</span> weeks = [], day = 1;
+  <span class="k">for</span> (<span class="k">var</span> w = 0; w &lt; 6; w++) {
+    <span class="k">var</span> week = [];
+    <span class="k">for</span> (<span class="k">var</span> d = 0; d &lt; 7; d++) {
+      <span class="k">if</span> ((w === 0 &amp;&amp; d &lt; firstDay) || day &gt; daysInMonth) week.push(<span class="k">null</span>);
+      <span class="k">else</span> week.push(day++);
+    }
+    weeks.push(week);
+    <span class="k">if</span> (day &gt; daysInMonth) <span class="k">break</span>;
+  }
+  <span class="k">return</span> weeks;
+}
+
+<span class="c">// app-v3.js — 일정과 작업 마감일을 날짜별로 합침</span>
+events.forEach(e =&gt; (dateMap[e.date] ||= []).push({ title:e.title, kind:<span class="s">'event'</span> }));
+tasks.forEach(t =&gt; { <span class="k">if</span> (t.dueDate) (dateMap[t.dueDate] ||= []).push({ title:t.title, kind:<span class="s">'task'</span> }); });</pre>
+        <p class="faint" style="font-size:.84rem">두 번째 코드는 읽기 쉽게 줄인 것입니다.</p></div>
+
+      <div class="q"><div class="q-head"><span class="q-no">06</span><span class="q-name">CHALLENGE</span><h3 class="q-ask">어떤 기술적 문제를 만났는가?</h3></div>
+        <h4>① 칸반 드래그가 휴대폰에서 동작하지 않음</h4>
+        <div class="dec">
+          <div><span class="lb">CONTEXT</span><p>HTML5 드래그 API는 터치 화면에서 기본 동작하지 않음</p></div>
+          <div><span class="lb">OPTIONS</span><p>터치 이벤트로 드래그를 직접 구현하거나, 드래그 없이 바꿀 방법을 제공</p></div>
+          <div class="pick"><span class="lb">DECISION</span><p>카드의 ⋮ 버튼으로 여는 상태 변경 메뉴를 추가. 드래그는 데스크톱에 유지</p></div>
+          <div><span class="lb">TRADE-OFF</span><p>모바일에서는 끌어 옮기는 직관성이 없음. 대신 구현이 단순하고 키보드로도 조작 가능</p></div>
+          <div><span class="lb">PROOF</span><p><code>showQuickStatusMenu()</code></p></div>
+        </div>
+        <h4>② 세 열이 휴대폰 화면에 들어가지 않음</h4>
+        <div class="dec">
+          <div><span class="lb">CONTEXT</span><p>세 열을 그대로 두면 열 하나가 너무 좁거나 가로로 길게 스크롤해야 함</p></div>
+          <div><span class="lb">OPTIONS</span><p>가로 스크롤 유지, 열을 세로로 쌓기, 한 번에 한 열만 표시</p></div>
+          <div class="pick"><span class="lb">DECISION</span><p>1024px 미만에서는 한 열만 표시하고 상단 탭으로 전환</p></div>
+          <div><span class="lb">TRADE-OFF</span><p>전체 흐름을 한눈에 볼 수 없음. 탭에 열별 개수를 넣어 보완</p></div>
+          <div><span class="lb">PROOF</span><p><code>kanbanMobileCol</code></p></div>
+        </div>
+        <h4>③ 검색하거나 열을 바꿀 때마다 화면이 스켈레톤으로 깜빡임</h4>
+        <p class="muted">검색어를 한 글자 입력하거나 모바일에서 열을 전환할 때마다 보드 전체가 로딩 상태로 돌아갔습니다. 렌더 함수에 조용한 모드를 두어, 이미 보드가 떠 있을 때는 스켈레톤을 건너뛰고 내용만 바꾸게 했습니다.</p></div>
+
+      <div class="q"><div class="q-head"><span class="q-no">07</span><span class="q-name">VALIDATION</span><h3 class="q-ask">어떻게 확인했는가?</h3></div>
+        <div class="scroll"><table>
+          <tr><th>항목</th><th>구현 내용</th><th>확인 방법</th></tr>
+          <tr><td>반응형</td><td>1024px 미만에서 칸반 열 전환 탭 표시</td><td>Live Demo를 휴대폰 폭으로 열기</td></tr>
+          <tr><td>터치</td><td>드래그 없이 ⋮ 메뉴로 상태 변경</td><td>휴대폰에서 카드의 ⋮ 버튼</td></tr>
+          <tr><td>빈 상태</td><td>열마다 "아직 할 일이 없어요" 등 다른 안내</td><td>새 프로젝트의 칸반</td></tr>
+          <tr><td>스크린 리더</td><td>달력의 이전 달 · 다음 달 버튼에 <code>aria-label</code>, 보기 전환에 <code>role="group"</code></td><td>코드 검색</td></tr>
+          <tr><td>성능</td><td>작업 조회 200개, 일정 100개로 제한</td><td class="faint">측정 필요 (Lighthouse 미실행)</td></tr>
+        </table></div>
+        <ul class="dots warn"><li>자동화된 UI 테스트는 없습니다. 위 항목은 직접 조작해 확인하는 목록입니다.</li></ul></div>
+
+      <div class="q"><div class="q-head"><span class="q-no">08</span><span class="q-name">RESULT</span><h3 class="q-ask">무엇이 달라졌는가?</h3></div>
+        <ul class="dots"><li>휴대폰에서도 칸반의 모든 조작이 가능</li><li>마감일과 일정을 한 달력에서 확인</li><li>배포해 엑스포에서 시연했고, 지금도 운영 중</li></ul>
+        <ul class="dots warn"><li>카드를 옮기면 목록 전체를 다시 불러옴. 화면을 먼저 바꾸고 서버에 반영하는 방식으로 개선 필요</li><li>작업이 200개를 넘으면 잘림. 페이지 나누기 필요</li><li>칸반 · 캘린더 주요 흐름의 자동 테스트 추가</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DETAIL: COACHFIT ================= -->
+<section class="view wrap case" data-view="project-coachfit" data-parent="projects" hidden>
+  <a class="back" href="#projects">← Work board</a>
+  <span class="eyebrow case-eyebrow">CASE FILE 02</span><span class="case-stamp" aria-hidden="true">PRESENTED · KAICTS 2026</span>
+  <h2 class="h-page" style="margin-top:6px">CoachFit — AI 운동 코칭 앱</h2>
+  <p class="lead">운동을 기록하면 AI가 코칭과 오늘의 루틴을 추천하는 Flutter 앱입니다. 2인 팀에서 앱 화면 구현을 맡았습니다.</p>
+  <div class="chips" style="margin-top:14px"><span class="badge team">2인 팀</span><span class="badge mine">앱 화면 구현</span><span class="badge team">배포 완료 · 현재 API 만료</span><span class="badge team">KAICTS 2026 논문 발표 완료</span><span class="chip">Flutter</span><span class="chip">Dart</span><span class="chip">fl_chart</span><span class="chip">shared_preferences</span></div>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:18px"><a class="btn sec" href="https://github.com/OOKR506/3D-coach-fit" target="_blank" rel="noopener">Code ↗</a></div>
+  <p class="faint" style="margin-top:10px;font-size:.84rem">Live Demo: 배포까지 완료했지만, 사용하던 외부 API의 무료 버전이 만료되어 현재는 데모를 운영하지 않습니다. 코드와 README는 GitHub에서 확인할 수 있습니다.</p>
+  <figure class="evidence browser-show is-peach">
+    <div class="bw">
+      <div class="bw-bar" aria-hidden="true"><span class="bw-dots"><i></i><i></i><i></i></span><span class="bw-url">CoachFit · Flutter 앱 실행 화면</span></div>
+      <img src="img/coachfit-live.jpg" alt="CoachFit 앱 홈 화면: 오늘의 운동 계획, 운동 전 체크인, 추천 운동 부위, 하단 탭" loading="lazy" width="1894" height="912">
+    </div>
+    <figcaption>
+      <div>
+        <span class="ev-kicker">APP · HOME</span>
+        <strong>실제 앱 실행 화면 · 홈</strong>
+        <p>오늘 할 운동과 컨디션을 한 화면에서 확인하고 바로 시작하도록 구성된 홈입니다. 제가 맡은 화면은 아래 MY ROLE에 정리했습니다.</p>
+      </div>
+      <ol class="ev-points">
+        <li><b>01</b>오늘의 플랜: 집중 부위, 마지막 운동 후 경과 시간, 주간 목표</li>
+        <li><b>02</b>운동 전 체크인: 컨디션을 고르면 루틴 강도를 맞춤</li>
+        <li><b>03</b>오늘의 추천 운동을 근육 부위 그림으로 표시</li>
+        <li><b>04</b>홈 · 기록 · 통계 · 커뮤니티 · 마이 하단 탭</li>
+      </ol>
+    </figcaption>
+  </figure>
+
+  <div class="pd">
+    <aside class="toc" aria-label="이 페이지의 질문 8개">
+      <span><b>01</b>Overview</span><span><b>02</b>Problem</span><span><b>03</b>My Role</span><span><b>04</b>Flow &amp; UI</span><span><b>05</b>Implementation</span><span><b>06</b>Challenge</span><span><b>07</b>Validation</span><span><b>08</b>Result</span>
+    </aside>
+    <div>
+      <div class="q"><div class="q-head"><span class="q-no">01</span><span class="q-name">OVERVIEW</span><h3 class="q-ask">무엇을 만들었는가?</h3></div>
+        <p class="muted">홈, 기록, 통계, 커뮤니티, 메뉴 탭으로 구성된 운동 기록 앱입니다. 세트를 기록하면 주간 볼륨과 월간 캘린더에 반영되고, 서버의 AI 코칭 API가 추천 루틴을 돌려줍니다.</p></div>
+
+      <div class="q"><div class="q-head"><span class="q-no">02</span><span class="q-name">PROBLEM</span><h3 class="q-ask">왜 고쳐야 했는가?</h3></div>
+        <ul class="dots">
+          <li>기록 탭에서 세트를 저장해도 홈 탭의 요약은 다시 들어가기 전까지 그대로였음</li>
+          <li>"아직 없어요" 문구와 로딩 표시가 화면마다 제각각이었고, 실패해도 아무 안내 없이 넘어가는 곳이 있었음</li>
+        </ul></div>
+
+      <div class="q"><div class="q-head"><span class="q-no">03</span><span class="q-name">MY ROLE</span><h3 class="q-ask">내가 한 일은 무엇인가?</h3></div>
+        <div class="ba">
+          <div class="b"><span class="lb">한 줄 요약</span><p class="muted">Flutter로 운동 앱 제작, 팀 프로젝트에서 프론트 담당</p></div>
+          <div class="a"><span class="lb">구체적인 기여</span><ul class="dots"><li>운동 기록 CRUD, 주간 볼륨 차트, 휴식 타이머 초기 구현</li><li>월간 운동 캘린더 카드, 업적 화면, 메뉴 탭</li><li>탭 간 동기화 이벤트 허브</li><li>공용 빈 화면 · 로딩 · 스낵바 위젯</li><li>운동 가이드 모달과 종목별 GIF 연결</li></ul></div>
+        </div>
+        <p class="faint" style="font-size:.84rem">앱 코드는 팀원과 함께 작성했습니다. 위 목록은 제 커밋 기준입니다. 서버 쪽 작업은 백엔드 포트폴리오에 따로 정리했습니다.</p></div>
+
+      <div class="q"><div class="q-head"><span class="q-no">04</span><span class="q-name">FLOW &amp; UI</span><h3 class="q-ask">사용자는 어떻게 이동하는가?</h3></div>
+        <div class="dec">
+          <div><span class="lb">1</span><p>홈에서 추천 루틴 시작</p></div>
+          <div><span class="lb">2</span><p>세트 기록. 지난 기록이 입력칸에 흐리게 표시</p></div>
+          <div><span class="lb">3</span><p>휴식 타이머, 종료 시 진동</p></div>
+          <div><span class="lb">4</span><p>완료 모달에서 시간 · 볼륨 · 자극 근육 확인</p></div>
+        </div>
+        <ul class="dots"><li>시작 중량은 하드코딩 대신 최근 기록, 없으면 체중 기반 추정값으로 채움</li><li>기록 카드 전체를 누르면 자세 가이드 모달이 열리도록 터치 영역 확대</li></ul></div>
+
+      <div class="q"><div class="q-head"><span class="q-no">05</span><span class="q-name">IMPLEMENTATION</span><h3 class="q-ask">어떤 구조로 구현했는가?</h3></div>
+        <p class="muted">탭들이 서로를 직접 참조하지 않도록 기록 변경 이벤트를 한곳으로 모았습니다. 세트를 연달아 저장해도 250ms 안에 한 번만 알려 화면이 여러 번 다시 그려지지 않습니다.</p>
+        <pre><span class="c">// lib/services/workout_events.dart</span>
+<span class="k">class</span> WorkoutEvents <span class="k">extends</span> ChangeNotifier {
+  <span class="k">static final</span> WorkoutEvents instance = WorkoutEvents._();
+  Timer? _debounce;
+
+  <span class="k">void</span> notifyChanged({DateTime? focusDate}) {
+    _pendingFocus = focusDate ?? _pendingFocus;
+    _debounce?.cancel();
+    _debounce = Timer(<span class="k">const</span> Duration(milliseconds: 250), () {
+      _focusDate = _pendingFocus;
+      notifyListeners();          <span class="c">// 홈 · 기록 · 통계 탭이 구독</span>
+    });
+  }
+}</pre>
+        <ul class="dots"><li>빈 화면 · 로딩 · 알림을 <code>EmptyStateView</code>, <code>LoadingView</code>, <code>AppSnackbar</code>로 통일. 스낵바는 성공 · 오류 · 안내 세 종류</li><li>프로필과 설정은 기기에 저장(shared_preferences), 차트는 fl_chart</li></ul></div>
+
+      <div class="q"><div class="q-head"><span class="q-no">06</span><span class="q-name">CHALLENGE</span><h3 class="q-ask">어떤 기술적 문제를 만났는가?</h3></div>
+        <h4>부위 필터를 바꾸면 운동 썸네일이 사라짐</h4>
+        <div class="dec">
+          <div><span class="lb">CONTEXT</span><p>'전체 → 가슴 → 전체'로 필터를 오가면 일부 카드의 GIF 썸네일이 아이콘으로 바뀜</p></div>
+          <div><span class="lb">CAUSE</span><p>목록이 카드 위젯을 재활용하면서 이미지 위젯이 이전 종목의 주소를 그대로 들고 있었음</p></div>
+          <div><span class="lb">OPTIONS</span><p>① 카드와 이미지에 Key 지정 ② 썸네일 제거 ③ 더 단순한 이미지 위젯으로 교체</p></div>
+          <div class="pick"><span class="lb">DECISION</span><p>①은 중복 렌더가 생겨 ②로 일단 제거. 이후 ③ 내장 <code>Image.network</code>와 <code>gaplessPlayback</code>으로 다시 추가</p></div>
+          <div><span class="lb">TRADE-OFF</span><p>디스크 캐시 패키지를 쓰지 않음. 대신 전환 시 이전 프레임을 유지해 깜빡임이 없고, 실패하면 덤벨 아이콘 표시</p></div>
+        </div>
+        <p class="muted">고치려다 더 나빠졌을 때 기능을 먼저 빼서 화면을 안정시키고, 원인을 좁힌 뒤 다시 넣었습니다. 세 커밋에 증상 · 원인 · 결정이 남아 있습니다.</p></div>
+
+      <div class="q"><div class="q-head"><span class="q-no">07</span><span class="q-name">VALIDATION</span><h3 class="q-ask">어떻게 확인했는가?</h3></div>
+        <ul class="dots"><li>PR마다 CI에서 <code>flutter analyze</code> 실행 (정적 분석)</li><li>기능 단위로 브랜치와 PR을 나눠 팀원과 확인</li></ul>
+        <ul class="dots warn"><li>위젯 테스트는 없습니다. 화면 동작은 직접 실행해 확인했습니다.</li><li>프레임 속도 등 성능 수치는 측정이 필요합니다.</li></ul></div>
+
+      <div class="q"><div class="q-head"><span class="q-no">08</span><span class="q-name">RESULT</span><h3 class="q-ask">무엇이 달라졌는가?</h3></div>
+        <ul class="dots"><li>세트를 저장 · 삭제하면 홈 요약과 통계가 즉시 갱신</li><li>빈 화면과 실패 안내가 같은 모양으로 통일</li><li>챌린지 배너, 주간 랭킹 등 겹치거나 화면을 넘치게 하던 기능은 제거하고 사유를 일정표에 기록</li><li>배포 완료. 지금은 사용하던 외부 API의 무료 버전이 만료되어 데모가 멈춰 있음</li><li>KAICTS 2026 추계학술대회에서 논문 발표 완료</li></ul>
+        <ul class="dots warn"><li>공용 위젯을 모든 화면에 적용하는 작업은 진행 중</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DETAIL: CBAN ================= -->
+<section class="view wrap case" data-view="project-cban" data-parent="projects" hidden>
+  <a class="back" href="#projects">← Work board</a>
+  <span class="eyebrow case-eyebrow">CASE FILE 03</span><span class="case-stamp" aria-hidden="true">LIVE · 운영 중</span>
+  <h2 class="h-page" style="margin-top:6px">c반놈들 — 학급 커뮤니티</h2>
+  <p class="lead">게시판, 실시간 채팅, 투표, D-Day, 미니게임을 한곳에 모은 반 전용 커뮤니티입니다. 배포해 운영 중입니다.</p>
+  <div class="chips" style="margin-top:14px"><span class="badge team">4인 팀</span><span class="badge mine">구현 대부분 · 배포 담당</span><span class="chip">HTML · JavaScript</span><span class="chip">Firebase</span><span class="chip">PWA</span><span class="chip">Figma</span></div>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:18px"><a class="btn pri" href="https://c-ban-firebase-community.web.app/" target="_blank" rel="noopener">Live Demo ↗</a><a class="btn sec" href="https://github.com/OOKR506/c-ban-firebase-community" target="_blank" rel="noopener">Code ↗</a></div>
+  <figure class="evidence browser-show is-yellow">
+    <div class="bw">
+      <div class="bw-bar" aria-hidden="true"><span class="bw-dots"><i></i><i></i><i></i></span><span class="bw-url">c-ban-firebase-community.web.app</span></div>
+      <img src="img/cban-live.jpg" alt="배포된 c반놈들 데스크톱 화면: 왼쪽 메뉴, 게스트 안내, 자주 쓰는 메뉴, 최근 게시글" loading="lazy" width="1900" height="913">
+    </div>
+    <figcaption>
+      <div>
+        <span class="ev-kicker">LIVE · WEB</span>
+        <strong>실제 배포 화면 · 데스크톱</strong>
+        <p>로그인하지 않아도 둘러볼 수 있는 홈 화면입니다. 넓은 화면에서는 왼쪽 메뉴로, 휴대폰에서는 하단 내비게이션으로 이동합니다.</p>
+      </div>
+      <ol class="ev-points">
+        <li><b>01</b>왼쪽 메뉴: 홈 · 게시판 · 채팅 · 투표 · D-Day · 게임 · 멤버 · 알림</li>
+        <li><b>02</b>게스트 안내: 둘러보기는 바로, 글쓰기 · 채팅은 회원가입 후</li>
+        <li><b>03</b>자주 쓰는 메뉴를 아이콘 버튼으로</li>
+        <li><b>04</b>최근 게시글을 카테고리 · 좋아요 · 댓글 수와 함께</li>
+      </ol>
+    </figcaption>
+  </figure>
+
+  <div class="pd">
+    <aside class="toc" aria-label="이 페이지의 질문 8개">
+      <span><b>01</b>Overview</span><span><b>02</b>Problem</span><span><b>03</b>My Role</span><span><b>04</b>Flow &amp; UI</span><span><b>05</b>Implementation</span><span><b>06</b>Challenge</span><span><b>07</b>Validation</span><span><b>08</b>Result</span>
+    </aside>
+    <div>
+      <div class="q"><div class="q-head"><span class="q-no">01</span><span class="q-name">OVERVIEW</span><h3 class="q-ask">무엇을 만들었는가?</h3></div>
+        <p class="muted">글을 쓰고, 채팅하고, 투표하고, 출석과 미니게임으로 포인트를 모으는 학급 커뮤니티 웹사이트입니다. 휴대폰 홈 화면에 설치해 앱처럼 쓸 수 있습니다.</p></div>
+      <div class="q"><div class="q-head"><span class="q-no">02</span><span class="q-name">PROBLEM</span><h3 class="q-ask">왜 만들어야 했는가?</h3></div>
+        <p class="muted">반 공지와 일정, 소통이 카카오톡과 오프라인에 흩어져 있었고 기록이 남지 않았습니다.</p></div>
+      <div class="q"><div class="q-head"><span class="q-no">03</span><span class="q-name">MY ROLE</span><h3 class="q-ask">내가 한 일은 무엇인가?</h3></div>
+        <ul class="dots"><li>홈, 게시판, 채팅, 투표, D-Day, 미니게임, 멤버, 관리자 화면 구현</li><li>Figma에서 데스크톱 · 모바일 화면을 다시 설계하고, 색 · 모서리 · 그림자 규칙을 모든 화면에 적용</li><li>이모지 아이콘을 SVG 아이콘으로 바꾸고 모바일 하단 내비게이션 추가</li><li>Firebase Hosting 배포와 PWA 설정</li></ul>
+        <p class="faint" style="font-size:.84rem">4인 팀 프로젝트입니다. 계획 단계에서는 로그인 · 회원가입 · 검색 화면을 맡았고, 진행하면서 위 화면 대부분의 구현과 배포를 담당하게 됐습니다. 개발 과정에서 Claude와 협업했습니다.</p></div>
+      <div class="q"><div class="q-head"><span class="q-no">04</span><span class="q-name">FLOW &amp; UI</span><h3 class="q-ask">사용자는 어떻게 이동하는가?</h3></div>
+        <div class="dec"><div><span class="lb">1</span><p>로그인 후 홈에서 공지 · D-Day 확인</p></div><div><span class="lb">2</span><p>게시판에서 글 · 댓글 · 좋아요</p></div><div><span class="lb">3</span><p>채팅 · 쪽지로 대화</p></div><div><span class="lb">4</span><p>출석 · 게임으로 포인트 적립</p></div></div></div>
+      <div class="q"><div class="q-head"><span class="q-no">05</span><span class="q-name">IMPLEMENTATION</span><h3 class="q-ask">어떤 구조로 구현했는가?</h3></div>
+        <ul class="dots"><li>기능별 스크립트 분리 (게시글, 댓글, 채팅, 투표, D-Day, 알림 등)</li><li>채팅은 Firestore 실시간 리스너로 새 메시지가 오면 화면을 갱신</li><li>색상을 CSS 변수로 두고, 공통 스킨 CSS 한 묶음으로 모든 화면의 모양을 통일</li><li>모바일은 하단 내비게이션(홈 · 게시판 · 채팅 · 게임 · 프로필), 아이콘은 인라인 SVG</li></ul></div>
+      <div class="q"><div class="q-head"><span class="q-no">06</span><span class="q-name">CHALLENGE</span><h3 class="q-ask">어떤 기술적 문제를 만났는가?</h3></div>
+        <h4>① 화면마다 제각각인 색 · 모서리 · 그림자를 한 번에 맞추기</h4>
+        <div class="dec">
+          <div><span class="lb">CONTEXT</span><p>홈 · 게시판 · 채팅 · 투표 등 화면이 많고, 각 화면의 마크업이 스크립트 안 템플릿 문자열로 그려져 클래스가 흩어져 있음</p></div>
+          <div><span class="lb">OPTIONS</span><p>화면마다 클래스를 고치거나, 공통 CSS 규칙으로 한 번에 덮어쓰기</p></div>
+          <div class="pick"><span class="lb">DECISION</span><p>공통 스킨 CSS로 그라데이션을 단색으로 바꾸고, 그림자 · 모서리 · 입력창 높이를 통일</p></div>
+          <div><span class="lb">TRADE-OFF</span><p>새 화면에도 자동 적용되고 수정 범위가 작음. 대신 속성 선택자와 <code>!important</code>에 기대므로 개별 화면의 스타일을 바꾸기 어려워짐</p></div>
+          <div><span class="lb">PROOF</span><p><code>index.html</code>의 공통 스킨 CSS</p></div>
+        </div>
+        <h4>② 긴 글과 주소 때문에 모바일에서 가로 스크롤 발생</h4>
+        <p class="muted">줄바꿈되지 않는 긴 URL이 화면을 밀어냈습니다. 화면마다 고치지 않고 <code>overflow-x: hidden</code>과 <code>word-break</code> 규칙을 전역 CSS로 한 번에 적용했습니다.</p>
+        <h4>③ 작은 화면에서 누르기 어렵고 흐린 글자</h4>
+        <p class="muted">입력창 최소 높이를 48px, 하단 내비 버튼을 56px로 두었고, 연한 회색 글자(<code>text-slate-400</code>)와 빨간 배지의 색을 더 진하게 바꿔 대비를 높였습니다. 대비 비율을 수치로 측정하지는 않았습니다.</p></div>
+      <div class="q"><div class="q-head"><span class="q-no">07</span><span class="q-name">VALIDATION</span><h3 class="q-ask">어떻게 확인했는가?</h3></div>
+        <ul class="dots"><li>Live Demo에서 직접 확인 가능</li><li>아이콘 버튼 일부(알림 · 내 계정)에 aria-label 적용</li></ul>
+        <ul class="dots warn"><li>자동화 테스트와 성능 측정값은 없습니다. 측정이 필요합니다.</li></ul></div>
+      <div class="q"><div class="q-head"><span class="q-no">08</span><span class="q-name">RESULT</span><h3 class="q-ask">무엇이 달라졌는가?</h3></div>
+        <p class="muted">Figma 디자인을 적용한 화면으로 바꿔 운영 중이며, 졸업 후에도 유지되도록 Firebase 프로젝트를 학교 계정에서 개인 계정으로 이전했습니다.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SKILLS: TOOLBOX ================= -->
+<section class="view wrap page" data-view="skills" hidden>
+  <header class="page-head">
+    <div>
+      <p class="play-label">02 / TOOLBOX</p>
+      <h2 class="page-title" lang="en">Tool<span>box<i>.</i></span></h2>
+      <p class="page-sub">실제 프로젝트에서 써본 도구만 넣었어요. 하나를 골라 어디서 썼는지 확인해 보세요.</p>
+    </div>
+    <p class="page-sticker">숙련도 막대 대신<br>사용한 곳을 적었어요</p>
+  </header>
+
+  <div class="inventory">
+    <div class="slots" role="group" aria-label="기술 목록">
+      <button class="slot" type="button" data-skill="core" aria-pressed="true" aria-controls="skill-info"><span class="slot-glyph" aria-hidden="true">&lt;/&gt;</span><span class="slot-name">HTML · CSS · JS</span><span class="slot-cat">CORE</span></button>
+      <button class="slot" type="button" data-skill="styling" aria-pressed="false" aria-controls="skill-info"><span class="slot-glyph" aria-hidden="true">tw</span><span class="slot-name">Tailwind CSS</span><span class="slot-cat">STYLING</span></button>
+      <button class="slot" type="button" data-skill="app" aria-pressed="false" aria-controls="skill-info"><span class="slot-glyph" aria-hidden="true">Fl</span><span class="slot-name">Flutter · Dart</span><span class="slot-cat">APP</span></button>
+      <button class="slot" type="button" data-skill="data" aria-pressed="false" aria-controls="skill-info"><span class="slot-glyph" aria-hidden="true">db</span><span class="slot-name">Firestore · ChangeNotifier</span><span class="slot-cat">STATE &amp; DATA</span></button>
+      <button class="slot" type="button" data-skill="quality" aria-pressed="false" aria-controls="skill-info"><span class="slot-glyph" aria-hidden="true">a11y</span><span class="slot-name">접근성 · 반응형 · PWA</span><span class="slot-cat">QUALITY</span></button>
+      <button class="slot" type="button" data-skill="workflow" aria-pressed="false" aria-controls="skill-info"><span class="slot-glyph" aria-hidden="true">git</span><span class="slot-name">Git · GitHub · Figma</span><span class="slot-cat">WORKFLOW</span></button>
+    </div>
+    <article class="item-info" id="skill-info" aria-live="polite">
+      <p class="info-cat">ITEM INFO / CORE</p>
+      <h3 class="info-name">HTML · CSS · JavaScript</h3>
+      <p class="info-desc">Syncspace의 칸반 · 캘린더와 c반놈들의 화면을 프레임워크 없이 렌더링하고 상태를 처리했어요.</p>
+      <p class="info-label">사용한 곳</p>
+      <ul class="info-projects"><li><a href="#project-syncspace">Syncspace <b aria-hidden="true">→</b></a></li><li><a href="#project-cban">c반놈들 <b aria-hidden="true">→</b></a></li></ul>
+    </article>
+  </div>
+
+  <section class="rules" aria-labelledby="rules-title">
+    <div class="play-section-head">
+      <div><p class="play-label">UI RULE CARDS</p><h3 class="rules-title" id="rules-title">원칙 카드 6장, 뒤집으면 구현이 보여요.</h3></div>
+      <button class="play-jump" type="button" data-flip-all aria-pressed="false">모두 뒤집기</button>
+    </div>
+    <ul class="rule-grid">
+      <li><button class="rule-card" type="button" aria-pressed="false"><span class="rule-face is-front"><span class="rule-no">01</span><strong>Hick의 법칙</strong><span class="rule-say">한 번에 보이는 것이 많으면 고르기 어렵다</span><span class="rule-hint" aria-hidden="true">뒤집기 ↻</span></span><span class="rule-face is-back"><span class="rule-no">01 / 구현</span><span class="rule-impl">모바일 칸반은 한 열만 표시, 달력 하루 칸은 두 개까지만</span></span></button></li>
+      <li><button class="rule-card" type="button" aria-pressed="false"><span class="rule-face is-front"><span class="rule-no">02</span><strong>Fitts의 법칙</strong><span class="rule-say">자주 누르는 것은 가깝고 크게</span><span class="rule-hint" aria-hidden="true">뒤집기 ↻</span></span><span class="rule-face is-back"><span class="rule-no">02 / 구현</span><span class="rule-impl">칸반 열 전환 탭을 화면 폭 전체로, CoachFit 기록 카드 전체를 터치 영역으로</span></span></button></li>
+      <li><button class="rule-card" type="button" aria-pressed="false"><span class="rule-face is-front"><span class="rule-no">03</span><strong>상태의 가시성</strong><span class="rule-say">기다림 · 실패 · 단절을 알려야 한다</span><span class="rule-hint" aria-hidden="true">뒤집기 ↻</span></span><span class="rule-face is-back"><span class="rule-no">03 / 구현</span><span class="rule-impl">칸반 · 캘린더 스켈레톤, 상태 변경 토스트, CoachFit 오류 스낵바</span></span></button></li>
+      <li><button class="rule-card" type="button" aria-pressed="false"><span class="rule-face is-front"><span class="rule-no">04</span><strong>오류 회복</strong><span class="rule-say">실패해도 화면이 깨지지 않아야 한다</span><span class="rule-hint" aria-hidden="true">뒤집기 ↻</span></span><span class="rule-face is-back"><span class="rule-no">04 / 구현</span><span class="rule-impl">CoachFit 썸네일을 불러오지 못하면 아이콘으로 대체</span></span></button></li>
+      <li><button class="rule-card" type="button" aria-pressed="false"><span class="rule-face is-front"><span class="rule-no">05</span><strong>일관성</strong><span class="rule-say">같은 상황은 같은 모양으로</span><span class="rule-hint" aria-hidden="true">뒤집기 ↻</span></span><span class="rule-face is-back"><span class="rule-no">05 / 구현</span><span class="rule-impl">공용 빈 화면 · 로딩 · 스낵바 위젯</span></span></button></li>
+      <li><button class="rule-card" type="button" aria-pressed="false"><span class="rule-face is-front"><span class="rule-no">06</span><strong>접근성</strong><span class="rule-say">키보드만으로도 쓸 수 있어야 한다</span><span class="rule-hint" aria-hidden="true">뒤집기 ↻</span></span><span class="rule-face is-back"><span class="rule-no">06 / 구현</span><span class="rule-impl">드래그 대신 쓸 수 있는 상태 메뉴, 달력 이동 버튼의 이름표</span></span></button></li>
+    </ul>
+  </section>
+</section>
+
+<!-- ================= ABOUT: PLAYER PROFILE ================= -->
+<section class="view wrap page" data-view="about" hidden>
+  <header class="page-head">
+    <div>
+      <p class="play-label">03 / PLAYER PROFILE</p>
+      <h2 class="page-title" lang="en">Player <span>one<i>.</i></span></h2>
+      <p class="page-sub">팀에 합류하기 전에 읽어보는 캐릭터 시트예요.</p>
+    </div>
+  </header>
+
+  <div class="sheet">
+    <aside class="sheet-card" aria-label="기본 정보">
+      <div class="portrait" aria-hidden="true">
+        <svg viewBox="58 50 160 150" fill="none">
+          <g stroke="#2a2038" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+            <ellipse cx="137" cy="190" rx="59" ry="8" fill="#aa95d0" stroke="none"/>
+            <path d="m106 99-14-18-14-4m89 15 12-17 14-7m-113 58-19 6m129-1 19 8m-95 26-9 14h-13m67-14 10 14h12"/>
+            <circle cx="77" cy="77" r="6" fill="#fffaf0"/><circle cx="194" cy="67" r="6" fill="#fffaf0"/>
+            <rect x="79" y="99" width="112" height="67" rx="27" fill="#ff9878"/>
+            <rect x="94" y="112" width="81" height="37" rx="15" fill="#fffaf0"/>
+            <path class="eye" d="M115 131v-4m37 4v-4"/><path class="mouth" d="M127 136q7 8 14 0"/>
+          </g>
+        </svg>
+        <span class="portrait-tag">PLAYER 01</span>
+      </div>
+      <h3 class="sheet-name">윤희호</h3>
+      <dl class="sheet-stats">
+        <div><dt>CLASS</dt><dd>Frontend Developer</dd></div>
+        <div><dt>GUILD</dt><dd>신구대학교 컴퓨터소프트웨어과</dd></div>
+        <div><dt>LEVEL UP</dt><dd>2027년 2월 졸업 예정</dd></div>
+        <div><dt>MAIN</dt><dd>Web · Flutter</dd></div>
+      </dl>
+      <a class="play-button sheet-cta" href="#contact">파티에 초대하기 <span aria-hidden="true">↗</span></a>
+    </aside>
+
+    <div class="sheet-main">
+      <h3 class="sheet-h">TRAITS <span>특성</span></h3>
+      <ul class="traits">
+        <li class="trait"><p class="trait-tag">IDENTITY</p><h4>빈 화면 수집가</h4><p>화면이 정상일 때보다 비어 있거나 실패했을 때 무엇을 보여줄지에 관심이 많아요. CoachFit에서는 빈 화면과 오류 안내를 공용 위젯으로 만들었고, Syncspace 칸반에서는 열마다 빈 화면 문구를 다르게 두었어요.</p></li>
+        <li class="trait"><p class="trait-tag">METHOD</p><h4>되돌리기 먼저</h4><p>커밋 메시지에 증상 · 원인 · 수정 내용을 남겨요. 필요 없다고 판단한 기능은 과감히 빼고, 고치다 더 나빠지면 먼저 되돌려 안정시킨 뒤 다시 시도해요.</p></li>
+        <li class="trait"><p class="trait-tag">COLLABORATION</p><h4>PR 단위로 대화하기</h4><p>4인 팀 Syncspace에서는 칸반 · 캘린더와 Firebase 연동을 나눠 맡았고, 2인 팀 CoachFit에서는 기능 단위 브랜치와 PR로 작업했어요. 화면 설계에는 Figma를, 개발 과정에는 Claude를 사용해요.</p></li>
+      </ul>
+
+      <h3 class="sheet-h">NEXT QUESTS <span>다음 퀘스트</span></h3>
+      <ol class="quests">
+        <li><span class="quest-state">QUEST 01 · 준비 중</span><strong>칸반 상태 변경을 더 가볍게</strong><p>카드를 옮길 때마다 목록 전체를 다시 불러오는 구조를, 화면을 먼저 바꾸고 서버에 반영하는 방식으로 바꿀 거예요.</p></li>
+        <li><span class="quest-state">QUEST 02 · 준비 중</span><strong>자동화된 화면 테스트</strong><p>지금은 직접 조작해서 확인해요. 칸반 · 캘린더의 주요 흐름부터 테스트를 추가할 거예요.</p></li>
+      </ol>
+      <a class="play-jump" href="#skills">장비(기술) 보러 가기 <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CONTACT: PULL REQUEST ================= -->
+<section class="view wrap page" data-view="contact" hidden>
+  <header class="page-head">
+    <div>
+      <p class="play-label">04 / NEW PULL REQUEST</p>
+      <h2 class="page-title" lang="en">Open a <span>PR<i>.</i></span></h2>
+      <p class="page-sub">프로젝트와 개발 경험에 대해 이야기 나누고 싶어요. 아래에서 PR을 열면 메일로 전달돼요.</p>
+    </div>
+  </header>
+
+  <div class="pr-layout">
+    <form class="pr-card" id="pr-form">
+      <div class="pr-branch"><span class="branch">you/hello</span><span class="branch-arrow" aria-hidden="true">→</span><span class="branch is-base">heeho/main</span><span class="pr-ok">충돌 없음 · 언제든 머지 가능</span></div>
+      <fieldset class="pr-type">
+        <legend>어떤 이야기인가요?</legend>
+        <label><input type="radio" name="pr-type" value="프로젝트 이야기" checked><span>프로젝트 이야기</span></label>
+        <label><input type="radio" name="pr-type" value="협업 제안"><span>협업 제안</span></label>
+        <label><input type="radio" name="pr-type" value="채용 · 면접 제안"><span>채용 · 면접 제안</span></label>
+        <label><input type="radio" name="pr-type" value="그냥 인사"><span>그냥 인사</span></label>
+      </fieldset>
+      <div class="pr-field"><label for="pr-name">보내는 분 <span>(선택)</span></label><input id="pr-name" name="name" autocomplete="name" placeholder="이름 또는 소속"></div>
+      <div class="pr-field"><label for="pr-message">메시지</label><textarea id="pr-message" name="message" rows="5" placeholder="안녕하세요, 포트폴리오 잘 봤어요."></textarea></div>
+      <div class="pr-actions"><button class="play-button" type="submit">Create pull request <span aria-hidden="true">↗</span></button><p class="pr-hint" data-pr-status role="status">메일 앱이 열리고 내용이 채워져요.</p></div>
+    </form>
+
+    <aside class="pr-side" aria-label="연락처와 저장소">
+      <div class="side-box">
+        <p class="side-label">REVIEWER</p>
+        <div class="reviewer"><span class="rev-avatar" aria-hidden="true">YH</span><div><strong>윤희호</strong><p class="mono" id="mail">yhh0303015@gmail.com</p></div></div>
+        <button type="button" class="copy" id="copy-mail">주소 복사</button>
+      </div>
+      <div class="side-box">
+        <p class="side-label">REPOSITORIES</p>
+        <ul class="repo-list">
+          <li><strong>Syncspace</strong><span><a href="https://syncspace1-b39f5.web.app/" target="_blank" rel="noopener">Demo ↗</a><a href="https://github.com/OOKR506/syncspace-collab-platform" target="_blank" rel="noopener">Code ↗</a><a href="#project-syncspace">Case →</a></span></li>
+          <li><strong>CoachFit</strong><span><em>API 만료</em><a href="https://github.com/OOKR506/3D-coach-fit" target="_blank" rel="noopener">Code ↗</a><a href="#project-coachfit">Case →</a></span></li>
+          <li><strong>c반놈들</strong><span><a href="https://c-ban-firebase-community.web.app/" target="_blank" rel="noopener">Demo ↗</a><a href="https://github.com/OOKR506/c-ban-firebase-community" target="_blank" rel="noopener">Code ↗</a><a href="#project-cban">Case →</a></span></li>
+        </ul>
+        <a class="play-jump" href="https://github.com/OOKR506" target="_blank" rel="noopener">github.com/OOKR506 <span aria-hidden="true">↗</span></a>
+      </div>
+    </aside>
+  </div>
+</section>
+
+</main>
+
+<nav class="dock" aria-label="주 메뉴">
+  <a class="dock-item" href="#projects" data-nav="projects"><span class="icon" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M5 12a3 3 0 0 1 3-3h8l3 3h13a3 3 0 0 1 3 3v15a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3Z" fill="#fbd870" stroke="#261e32" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M5 17h30" stroke="#261e32" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></span><span class="dock-tip">Work</span></a>
+  <a class="dock-item" href="#skills" data-nav="skills"><span class="icon" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><rect x="5" y="8" width="30" height="24" rx="3" fill="#261e32" stroke="#261e32" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="m11 16 5 4-5 4M19 25h8" stroke="#fbd870" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="dock-tip">Skills</span></a>
+  <a class="dock-item" href="#about" data-nav="about"><span class="icon" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><rect x="6" y="8" width="28" height="24" rx="3" fill="#cfe8c9" stroke="#261e32" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="16" cy="18" r="4" fill="#fffdf8" stroke="#261e32" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M10 28c1-4 3.5-5.5 6-5.5s5 1.5 6 5.5M25 17h5M25 22h5" stroke="#261e32" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></span><span class="dock-tip">About</span></a>
+  <a class="dock-item" href="#contact" data-nav="contact"><span class="icon" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><rect x="5" y="10" width="30" height="21" rx="3" fill="#fffdf8" stroke="#261e32" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="m6 12 14 10 14-10" stroke="#261e32" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><rect x="26" y="6" width="9" height="9" rx="1.5" fill="#ff9878" stroke="#261e32" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></span><span class="dock-tip">Contact</span></a>
+  <span class="dock-divider" aria-hidden="true"></span>
+  <a class="dock-item" href="index.html"><span class="icon" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><rect x="5" y="5" width="30" height="30" rx="8" fill="#e4d6f7" stroke="#261e32" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><rect x="11" y="14" width="18" height="13" rx="6" fill="#ff9878" stroke="#261e32" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M17 20v-1m6 1v-1m-5 3.5q2 2 4 0" stroke="#261e32" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></span><span class="dock-tip">HeeHo OS</span></a>
+</nav>
+<footer><div class="wrap">윤희호 · Frontend Portfolio</div></footer>
+
+<script>
+(function(){
+  var views = [].slice.call(document.querySelectorAll('[data-view]'));
+  var navs = [].slice.call(document.querySelectorAll('[data-nav]'));
+  var currentView;
+  function findView(name){
+    return views.find(function(v){ return v.getAttribute('data-view') === name; });
+  }
+  function show(target){
+    if (target === currentView) return;
+    views.forEach(function(v){ v.hidden = v !== target; });
+    currentView = target;
+    var active = target.getAttribute('data-parent') || target.getAttribute('data-view');
+    navs.forEach(function(a){
+      if (a.getAttribute('data-nav') === active) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    window.scrollTo(0, 0);
+  }
+  function syncRoute(){
+    if (location.hash === '#main' && currentView) return;
+    show(findView(location.hash.slice(1)) || views[0]);
+    document.documentElement.removeAttribute('data-route-pending');
+  }
+  document.addEventListener('click', function(event){
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    var link = event.target.closest('a[href^="#"]:not([target]):not([download])');
+    var target = link && findView(link.getAttribute('href').slice(1));
+    // Update immediately; the link still handles the URL and browser history.
+    if (target) show(target);
+  });
+  window.addEventListener('hashchange', syncRoute);
+  syncRoute();
+
+  var btn = document.getElementById('copy-mail');
+  btn.addEventListener('click', function(){
+    var el = document.getElementById('mail');
+    function done(){ btn.textContent = '복사됨'; setTimeout(function(){ btn.textContent = '주소 복사'; }, 1600); }
+    function select(){ var r = document.createRange(); r.selectNodeContents(el); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); done(); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(el.textContent.trim()).then(done).catch(select);
+    else select();
+  });
+})();
+</script>
+
+<script>
+/* 메뉴바: 현재 페이지 이름과 시계 */
+(function(){
+  var names={projects:'Work board','project-syncspace':'Syncspace.case','project-coachfit':'CoachFit.case','project-cban':'c반놈들.case',skills:'Toolbox',about:'about_me.txt',contact:'Mail'};
+  var app=document.getElementById('active-app'),clock=document.getElementById('clock');
+  function sync(){var v=[].slice.call(document.querySelectorAll('[data-view]')).find(function(x){return !x.hidden;});if(app&&v)app.textContent=' / '+(names[v.getAttribute('data-view')]||'');}
+  window.addEventListener('hashchange',function(){setTimeout(sync,0);});document.addEventListener('click',function(){setTimeout(sync,0);});sync();
+  if(clock){var f=new Intl.DateTimeFormat('ko-KR',{month:'long',day:'numeric',weekday:'short',hour:'numeric',minute:'2-digit'});var tick=function(){var d=new Date();clock.dateTime=d.toISOString();clock.textContent=f.format(d);};tick();setInterval(tick,30000);}
+})();
+</script>
+</body></html>
