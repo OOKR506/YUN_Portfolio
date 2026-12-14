@@ -144,6 +144,37 @@ var e=`#261e32`,t=`stroke="${e}" stroke-width="2" stroke-linejoin="round" stroke
   .trash-toast button{color:#fbd870;text-decoration:underline;text-underline-offset:3px;font:600 .8rem var(--mono)}
   @media (width<=760px){.trash-toast{bottom:84px;white-space:normal;width:max-content;max-width:calc(100vw - 32px)}}
 </style>
+
+<style id="fab-menu-css">
+/* ===== FAB 부채꼴 확장 메뉴 (바탕화면 · 케이스 스터디 공용) ===== */
+nav.dock.fab-menu{position:fixed;z-index:400;left:50%;right:auto;top:auto;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom,0px));width:58px;height:58px;display:block;padding:0;margin:0;background:none;border:0;border-radius:0;box-shadow:none}
+.fab-toggle{position:absolute;inset:0;z-index:2;width:58px;height:58px;border-radius:50%;background:#fbd870;border:2px solid #261e32;box-shadow:0 4px 0 #261e32;display:grid;place-items:center;cursor:pointer;transition:transform .15s,box-shadow .15s,background .15s}
+.fab-toggle:hover{background:#ffe59a}
+.fab-toggle:active{transform:translateY(3px);box-shadow:0 1px 0 #261e32}
+.fab-toggle:focus-visible{outline:2.5px solid #59368d;outline-offset:3px}
+.fab-plus{position:relative;width:22px;height:22px;transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
+.fab-plus:before,.fab-plus:after{content:"";position:absolute;left:50%;top:50%;width:22px;height:3px;margin:-1.5px 0 0 -11px;border-radius:2px;background:#261e32}
+.fab-plus:after{transform:rotate(90deg)}
+.fab-menu.is-open .fab-plus{transform:rotate(135deg)}
+.fab-menu.is-open .fab-toggle{background:#f2785c}
+/* 항목은 FAB 중심에 겹쳐 있다가 --x/--y 위치로 퍼져 나감 */
+.fab-list{position:absolute;left:50%;top:50%;width:0;height:0;z-index:1;visibility:hidden;pointer-events:none;transition:visibility 0s .25s}
+.fab-menu.is-open .fab-list{visibility:visible;pointer-events:auto;transition-delay:0s}
+nav.dock.fab-menu .dock-tray{display:contents}
+nav.dock.fab-menu .dock-divider{display:none}
+nav.dock.fab-menu .dock-item{position:absolute;left:-27px;top:-27px;width:54px;height:54px;padding:0;display:grid;place-items:center;background:#fffdf8;border:2px solid #261e32;border-radius:50%;box-shadow:0 3px 0 #261e32;opacity:0;transform:translate(0,0) scale(.3);transition:opacity .15s,transform .3s cubic-bezier(.3,1.35,.5,1),background .12s;transition-delay:0s}
+nav.dock.fab-menu.is-open .dock-item{opacity:1;transform:translate(var(--x,0px),var(--y,0px)) scale(1);transition-delay:calc(var(--i,0)*35ms)}
+nav.dock.fab-menu.is-open .dock-item:hover,nav.dock.fab-menu.is-open .dock-item:focus-visible{background:#f5efe4;transform:translate(var(--x,0px),var(--y,0px)) scale(1.12);z-index:3;transition-delay:0s}
+nav.dock.fab-menu .dock-item .icon{width:34px;height:34px;flex:none}
+/* 이름표: 마우스를 올리거나 키보드로 포커스하면 항목 위에 표시 */
+nav.dock.fab-menu .dock-item .dock-tip{position:absolute;left:50%;bottom:calc(100% + 8px);top:auto;right:auto;transform:translateX(-50%);padding:3px 9px;border-radius:6px;background:#261e32;color:#fffdf8;font:600 .72rem/1.3 var(--mono,ui-monospace,monospace);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s}
+nav.dock.fab-menu .dock-item:hover .dock-tip,nav.dock.fab-menu .dock-item:focus-visible .dock-tip{opacity:1}
+nav.dock.fab-menu .dock-item.is-running:after,nav.dock.fab-menu .dock-item[aria-current=page]:after{content:"";position:absolute;left:auto;bottom:auto;top:3px;right:3px;width:8px;height:8px;margin:0;border-radius:50%;background:#59368d;border:1.5px solid #fffdf8}
+nav.dock.fab-menu .dock-item[aria-current=page]{background:#e4d6f7}
+@media (prefers-reduced-motion:reduce){.fab-plus,nav.dock.fab-menu .dock-item{transition:none!important}}
+@media (width<=640px){nav.dock.fab-menu{bottom:max(12px,env(safe-area-inset-bottom,0px))}nav.dock.fab-menu .dock-item{left:-25px;top:-25px;width:50px;height:50px}nav.dock.fab-menu .dock-item .icon{width:32px;height:32px}}
+</style>
+<style id="fab-size">.fab-toggle{width:52px!important;height:52px!important}nav.dock.fab-menu{width:52px!important;height:52px!important;bottom:max(12px,env(safe-area-inset-bottom,0px))!important}</style>
 </head>
 <body>
 
@@ -202,7 +233,8 @@ var e=`#261e32`,t=`stroke="${e}" stroke-width="2" stroke-linejoin="round" stroke
   <div class="window-layer" id="window-layer"></div>
 </main>
 
-<nav class="dock" aria-label="Dock">
+<nav class="dock fab-menu" aria-label="Dock">
+  <div class="fab-list" id="fab-list">
   <button class="dock-item" type="button" data-open="work" data-dock="work"><span class="icon" data-icon="folder"></span><span class="dock-tip">Work</span><span class="sr-only dock-state"></span></button>
   <button class="dock-item" type="button" data-open="terminal" data-dock="terminal"><span class="icon" data-icon="terminal"></span><span class="dock-tip">Terminal</span><span class="sr-only dock-state"></span></button>
   <button class="dock-item" type="button" data-open="handoff" data-dock="handoff"><span class="icon" data-icon="markdown"></span><span class="dock-tip">handoff.md</span><span class="sr-only dock-state"></span></button>
@@ -210,7 +242,44 @@ var e=`#261e32`,t=`stroke="${e}" stroke-width="2" stroke-linejoin="round" stroke
   <span class="dock-tray" id="dock-tray"></span>
   <span class="dock-divider" aria-hidden="true"></span>
   <button class="dock-item" type="button" data-clean data-dock="trash" aria-label="휴지통: about_me.txt만 남기고 창 모두 닫기"><span class="icon" data-icon="trash"></span><span class="dock-tip">휴지통</span><span class="sr-only dock-state"></span></button>
+</div>
+  <button class="fab-toggle" type="button" aria-expanded="false" aria-controls="fab-list" aria-label="메뉴 열기"><span class="fab-plus" aria-hidden="true"></span></button>
 </nav>
 
+
+<script>
+/* FAB 메뉴: 열기/닫기 + 부채꼴 배치 */
+(function(){
+  var menu=document.querySelector('.fab-menu'); if(!menu) return;
+  var btn=menu.querySelector('.fab-toggle'), list=menu.querySelector('.fab-list');
+  function items(){return [].slice.call(list.querySelectorAll('.dock-item'));}
+  function layout(){
+    var it=items(), n=it.length; if(!n) return;
+    var size=window.innerWidth<=640?50:54, gap=14;
+    var maxR=Math.max(76,Math.min(window.innerWidth/2-size/2-12,190));
+    var r=Math.min(maxR,Math.max(92,(n*(size+gap))/Math.PI));      /* 항목 수에 맞춰 반지름 조정 */
+    it.forEach(function(el,i){
+      var a=n===1?90:180-(180*i/(n-1));                              /* 왼쪽(180°) → 오른쪽(0°) 반원 */
+      var rad=a*Math.PI/180;
+      el.style.setProperty('--x',(Math.cos(rad)*r).toFixed(1)+'px');
+      el.style.setProperty('--y',(-Math.sin(rad)*r).toFixed(1)+'px');
+      el.style.setProperty('--i',i);
+    });
+  }
+  function set(open){
+    if(open) layout();
+    menu.classList.toggle('is-open',open);
+    btn.setAttribute('aria-expanded',open);
+    btn.setAttribute('aria-label',open?'메뉴 닫기':'메뉴 열기');
+  }
+  btn.addEventListener('click',function(e){e.stopPropagation();set(!menu.classList.contains('is-open'));});
+  menu.addEventListener('click',function(e){if(e.target.closest('.dock-item'))set(false);});
+  document.addEventListener('click',function(e){if(!menu.contains(e.target))set(false);});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&menu.classList.contains('is-open')){set(false);btn.focus();}});
+  window.addEventListener('resize',layout);
+  new MutationObserver(layout).observe(list,{childList:true,subtree:true});  /* 열린 앱이 바뀌면 다시 배치 */
+  layout();
+})();
+</script>
 </body>
 </html>
