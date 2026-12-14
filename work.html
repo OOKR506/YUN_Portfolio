@@ -71,6 +71,8 @@
   }
 
   .view{padding-block:56px 96px}
+  @keyframes view-enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+  .view:not([hidden]){animation:view-enter 260ms cubic-bezier(.2,.7,.2,1) both}
   .eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
   .h-page{font-size:clamp(1.7rem,4vw,2.3rem);margin-top:10px}
   .lead{color:var(--muted);font-size:1rem;margin-top:12px}
@@ -283,15 +285,14 @@ var x=`yhh0303015@gmail.com`,S=matchMedia(`(prefers-reduced-motion: reduce)`),C=
 
 <style id="fab-menu-css">
 /* ===== FAB 부채꼴 확장 메뉴 (바탕화면 · 케이스 스터디 공용) ===== */
-nav.dock.fab-menu{position:fixed;z-index:400;left:50%;right:auto;top:auto;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom,0px));width:58px;height:58px;display:block;padding:0;margin:0;background:none;border:0;border-radius:0;box-shadow:none}
-.fab-toggle{position:absolute;inset:0;z-index:2;width:58px;height:58px;border-radius:50%;background:#fbd870;border:2px solid #261e32;box-shadow:0 4px 0 #261e32;display:grid;place-items:center;cursor:pointer;transition:transform .15s,box-shadow .15s,background .15s}
+nav.dock.fab-menu{position:fixed;z-index:400;left:50%;right:auto;top:auto;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom,0px));width:88px;height:48px;display:block;padding:0;margin:0;background:none;border:0;border-radius:0;box-shadow:none}
+.fab-toggle{position:absolute;inset:0;z-index:2;width:88px;height:48px;border-radius:999px;background:#fbd870;border:2px solid #261e32;box-shadow:0 4px 0 #261e32;display:flex;align-items:center;justify-content:center;gap:7px;padding:0 12px;cursor:pointer;transition:transform .15s,box-shadow .15s,background .15s}
 .fab-toggle:hover{background:#ffe59a}
 .fab-toggle:active{transform:translateY(3px);box-shadow:0 1px 0 #261e32}
 .fab-toggle:focus-visible{outline:2.5px solid #59368d;outline-offset:3px}
-.fab-plus{position:relative;width:22px;height:22px;transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
-.fab-plus:before,.fab-plus:after{content:"";position:absolute;left:50%;top:50%;width:22px;height:3px;margin:-1.5px 0 0 -11px;border-radius:2px;background:#261e32}
-.fab-plus:after{transform:rotate(90deg)}
-.fab-menu.is-open .fab-plus{transform:rotate(135deg)}
+.fab-launcher{display:block;width:22px;height:22px;flex:none;transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
+.fab-label{color:#261e32;font:600 .78rem var(--mono);white-space:nowrap}
+.fab-menu.is-open .fab-launcher{transform:scale(.9)}
 .fab-menu.is-open .fab-toggle{background:#f2785c}
 /* 항목은 FAB 중심에 겹쳐 있다가 --x/--y 위치로 퍼져 나감 */
 .fab-list{position:absolute;left:50%;top:50%;width:0;height:0;z-index:1;visibility:hidden;pointer-events:none;transition:visibility 0s .25s}
@@ -307,7 +308,7 @@ nav.dock.fab-menu .dock-item .dock-tip{position:absolute;left:50%;bottom:calc(10
 nav.dock.fab-menu .dock-item:hover .dock-tip,nav.dock.fab-menu .dock-item:focus-visible .dock-tip{opacity:1}
 nav.dock.fab-menu .dock-item.is-running:after,nav.dock.fab-menu .dock-item[aria-current=page]:after{content:"";position:absolute;left:auto;bottom:auto;top:3px;right:3px;width:8px;height:8px;margin:0;border-radius:50%;background:#59368d;border:1.5px solid #fffdf8}
 nav.dock.fab-menu .dock-item[aria-current=page]{background:#e4d6f7}
-@media (prefers-reduced-motion:reduce){.fab-plus,nav.dock.fab-menu .dock-item{transition:none!important}}
+@media (prefers-reduced-motion:reduce){.fab-launcher,nav.dock.fab-menu .dock-item{transition:none!important}}
 @media (width<=640px){nav.dock.fab-menu{bottom:max(12px,env(safe-area-inset-bottom,0px))}nav.dock.fab-menu .dock-item{left:-25px;top:-25px;width:50px;height:50px}nav.dock.fab-menu .dock-item .icon{width:32px;height:32px}}
 </style>
 
@@ -340,8 +341,19 @@ html{scroll-padding-bottom:120px}
   [data-view=projects] .card-body h4{font-size:1.3rem}
 }
 /* FAB를 조금 작게 + 바닥에 더 붙여 가리는 영역 축소 */
-.fab-toggle{width:52px!important;height:52px!important}
-nav.dock.fab-menu{width:52px!important;height:52px!important;bottom:max(12px,env(safe-area-inset-bottom,0px))!important}
+.fab-toggle{width:88px!important;height:48px!important}
+nav.dock.fab-menu{width:88px!important;height:48px!important;bottom:max(12px,env(safe-area-inset-bottom,0px))!important}
+</style>
+<style id="os-theme-alignment">
+  body{background-color:#f9f6ee;background-image:radial-gradient(ellipse at 86% 4%,#f6a06d38,transparent 36%),radial-gradient(ellipse at 10% 8%,#fbd87038,transparent 30%),radial-gradient(#261e321c 1.2px,transparent 1.2px);background-size:auto,auto,22px 22px;background-repeat:no-repeat,no-repeat,repeat;background-attachment:fixed}
+  .top{background:#fffdf8;border-bottom:2px solid #261e32;position:sticky}
+  .top::after{display:none}
+  .top .wrap{height:36px;max-width:none;padding-inline:12px;justify-content:space-between}
+  .brand{min-height:0;font:500 .76rem var(--mono);gap:8px}
+  .brand .brand-mark{background:#261e32;color:#fbd870;width:26px;height:24px;font:600 .66rem var(--mono);border-radius:6px;transform:none}
+  .brand .brand-role{font:500 .76rem var(--mono);color:#5b5163}
+  .menubar-right{display:flex;align-items:center;gap:14px;font:500 .76rem var(--mono)}
+  @media (width<=760px){.brand{font-size:.74rem}.brand .brand-role{display:none}}
 </style>
 </head>
 <body>
@@ -880,14 +892,14 @@ tasks.forEach(t =&gt; { <span class="k">if</span> (t.dueDate) (dateMap[t.dueDate
 
 <nav class="dock fab-menu" aria-label="주 메뉴">
   <div class="fab-list" id="fab-list">
-  <a class="dock-item" href="#projects" data-nav="projects"><span class="icon" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M5 12a3 3 0 0 1 3-3h8l3 3h13a3 3 0 0 1 3 3v15a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3Z" fill="#fbd870" stroke="#261e32" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M5 17h30" stroke="#261e32" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></span><span class="dock-tip">Work</span></a>
-  <a class="dock-item" href="#skills" data-nav="skills"><span class="icon" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><rect x="5" y="8" width="30" height="24" rx="3" fill="#261e32" stroke="#261e32" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="m11 16 5 4-5 4M19 25h8" stroke="#fbd870" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="dock-tip">Skills</span></a>
-  <a class="dock-item" href="#about" data-nav="about"><span class="icon" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><rect x="6" y="8" width="28" height="24" rx="3" fill="#cfe8c9" stroke="#261e32" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="16" cy="18" r="4" fill="#fffdf8" stroke="#261e32" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M10 28c1-4 3.5-5.5 6-5.5s5 1.5 6 5.5M25 17h5M25 22h5" stroke="#261e32" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></span><span class="dock-tip">About</span></a>
-  <a class="dock-item" href="#contact" data-nav="contact"><span class="icon" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><rect x="5" y="10" width="30" height="21" rx="3" fill="#fffdf8" stroke="#261e32" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="m6 12 14 10 14-10" stroke="#261e32" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><rect x="26" y="6" width="9" height="9" rx="1.5" fill="#ff9878" stroke="#261e32" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></span><span class="dock-tip">Contact</span></a>
+  <a class="dock-item" href="#projects" data-nav="projects"><span class="icon" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M5 12a3 3 0 0 1 3-3h8l3 3h13a3 3 0 0 1 3 3v15a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3Z" fill="#fbd870" stroke="#261e32" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M5 17h30" stroke="#261e32" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></span><span class="dock-tip">프로젝트</span></a>
+  <a class="dock-item" href="#skills" data-nav="skills"><span class="icon" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><rect x="5" y="8" width="30" height="24" rx="3" fill="#261e32" stroke="#261e32" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="m11 16 5 4-5 4M19 25h8" stroke="#fbd870" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="dock-tip">기술</span></a>
+  <a class="dock-item" href="#about" data-nav="about"><span class="icon" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><rect x="6" y="8" width="28" height="24" rx="3" fill="#cfe8c9" stroke="#261e32" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="16" cy="18" r="4" fill="#fffdf8" stroke="#261e32" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M10 28c1-4 3.5-5.5 6-5.5s5 1.5 6 5.5M25 17h5M25 22h5" stroke="#261e32" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></span><span class="dock-tip">소개</span></a>
+  <a class="dock-item" href="#contact" data-nav="contact"><span class="icon" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><rect x="5" y="10" width="30" height="21" rx="3" fill="#fffdf8" stroke="#261e32" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="m6 12 14 10 14-10" stroke="#261e32" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><rect x="26" y="6" width="9" height="9" rx="1.5" fill="#ff9878" stroke="#261e32" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></span><span class="dock-tip">연락하기</span></a>
   <span class="dock-divider" aria-hidden="true"></span>
-  <a class="dock-item" href="index.html"><span class="icon" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><rect x="5" y="5" width="30" height="30" rx="8" fill="#e4d6f7" stroke="#261e32" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><rect x="11" y="14" width="18" height="13" rx="6" fill="#ff9878" stroke="#261e32" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M17 20v-1m6 1v-1m-5 3.5q2 2 4 0" stroke="#261e32" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></span><span class="dock-tip">HeeHo OS</span></a>
+  <a class="dock-item" href="index.html"><span class="icon" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><rect x="5" y="5" width="30" height="30" rx="8" fill="#e4d6f7" stroke="#261e32" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><rect x="11" y="14" width="18" height="13" rx="6" fill="#ff9878" stroke="#261e32" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M17 20v-1m6 1v-1m-5 3.5q2 2 4 0" stroke="#261e32" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></span><span class="dock-tip">바탕화면</span></a>
 </div>
-  <button class="fab-toggle" type="button" aria-expanded="false" aria-controls="fab-list" aria-label="메뉴 열기"><span class="fab-plus" aria-hidden="true"></span></button>
+  <button class="fab-toggle" type="button" aria-expanded="false" aria-controls="fab-list" aria-label="메뉴 열기"><svg class="fab-launcher" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="4" width="10" height="10" rx="2" fill="#ff9878" stroke="#261e32" stroke-width="2"/><rect x="18" y="4" width="10" height="10" rx="2" fill="#fbd870" stroke="#261e32" stroke-width="2"/><rect x="4" y="18" width="10" height="10" rx="2" fill="#cfe8c9" stroke="#261e32" stroke-width="2"/><rect x="18" y="18" width="10" height="10" rx="2" fill="#e4d6f7" stroke="#261e32" stroke-width="2"/></svg><span class="fab-label">메뉴</span></button>
 </nav>
 <footer><div class="wrap">윤희호 · Frontend Portfolio</div></footer>
 
