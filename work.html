@@ -280,28 +280,6 @@ var x=`yhh0303015@gmail.com`,S=matchMedia(`(prefers-reduced-motion: reduce)`),C=
   .board-col .col-head h3,.board-col .col-head span{color:#261e32}
   .board-col .col-head span{color:#b4503a}
 </style>
-<style>
-  .dock.fab-menu{position:fixed;z-index:60;left:50%;right:auto;top:auto;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:0;padding:0;background:none;border:0;border-radius:0;box-shadow:none}
-  .fab-toggle{display:flex;align-items:center;justify-content:center;gap:8px;min-width:88px;height:48px;padding:0 12px;background:#fbd870;color:#261e32;border:2px solid #261e32;border-radius:999px;box-shadow:0 4px 0 #261e32;font:600 .82rem var(--mono);cursor:pointer}
-  .fab-toggle:hover{background:#ffe59a}
-  .fab-toggle:active{transform:translateY(3px);box-shadow:0 1px 0 #261e32}
-  .fab-launcher{display:grid;grid-template-columns:repeat(2,7px);gap:3px}
-  .fab-launcher i{width:7px;height:7px;border:1.5px solid #261e32;border-radius:2px;background:#ff9878}
-  .fab-launcher i:nth-child(2){background:#cfe8c9}.fab-launcher i:nth-child(3){background:#e4d6f7}.fab-launcher i:nth-child(4){background:#fffdf8}
-  .dock-items{position:absolute;left:50%;bottom:24px;width:0;height:0;overflow:visible;padding:0;border:0;background:none;box-shadow:none;visibility:hidden;pointer-events:none}
-  .dock.fab-menu.is-open .dock-items{visibility:visible;pointer-events:auto}
-  .dock-items .dock-item{position:absolute;left:-24px;top:-24px;display:grid;place-items:center;width:48px;height:48px;padding:5px;border:2px solid #261e32;border-radius:50%;background:#fffdf8;box-shadow:0 3px 0 #261e32;opacity:0;transform:translate(var(--x,0px),var(--y,0px)) scale(.3);transition:opacity .16s,transform .3s cubic-bezier(.3,1.35,.5,1),background .12s;transition-delay:0s}
-  .dock.fab-menu.is-open .dock-items .dock-item{opacity:1;transform:translate(var(--x,0px),var(--y,0px)) scale(1);transition-delay:calc(var(--i,0)*30ms)}
-  .dock-items .dock-item:hover,.dock-items .dock-item:focus-visible{background:#f5efe4;transform:translate(var(--x,0px),var(--y,0px)) scale(1.1);z-index:3;transition-delay:0s}
-  .dock-items .dock-item .icon{width:30px;height:30px;flex:none}
-  .dock-items .dock-tip{position:absolute;left:50%;top:auto;bottom:calc(100% + 5px);transform:translateX(-50%);opacity:0;pointer-events:none;background:#261e32;color:#fffdf8;font:600 .68rem var(--mono);white-space:nowrap;padding:3px 8px;border-radius:6px;transition:opacity .12s}
-  .dock-items .dock-item:hover .dock-tip,.dock-items .dock-item:focus-visible .dock-tip{opacity:1}
-  .dock-items .dock-item[aria-current=page] .dock-tip{opacity:0}
-  .dock-items .dock-item[aria-current=page]:hover .dock-tip,.dock-items .dock-item[aria-current=page]:focus-visible .dock-tip{opacity:1}
-  .dock-items .dock-divider{display:none}
-  .dock-items .dock-item[aria-current=page]::after{display:none}
-  @media (max-width:420px){.dock-items .dock-item{width:44px;height:44px;left:-22px;top:-22px}.dock-items .dock-item .icon{width:27px;height:27px}}
-</style>
 </head>
 <body>
 
@@ -837,16 +815,13 @@ tasks.forEach(t =&gt; { <span class="k">if</span> (t.dueDate) (dateMap[t.dueDate
 
 </main>
 
-<nav class="dock fab-menu" aria-label="빠른 메뉴">
-  <button class="fab-toggle" type="button" aria-expanded="false" aria-label="메뉴 열기"><span class="fab-launcher" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>메뉴</span></button>
-  <div class="dock-items">
+<nav class="dock" aria-label="주 메뉴">
   <a class="dock-item" href="#projects" data-nav="projects"><span class="icon" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M5 12a3 3 0 0 1 3-3h8l3 3h13a3 3 0 0 1 3 3v15a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3Z" fill="#fbd870" stroke="#261e32" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M5 17h30" stroke="#261e32" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></span><span class="dock-tip">프로젝트</span></a>
   <a class="dock-item" href="#skills" data-nav="skills"><span class="icon" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><rect x="5" y="8" width="30" height="24" rx="3" fill="#261e32" stroke="#261e32" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="m11 16 5 4-5 4M19 25h8" stroke="#fbd870" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="dock-tip">기술</span></a>
   <a class="dock-item" href="#about" data-nav="about"><span class="icon" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><rect x="6" y="8" width="28" height="24" rx="3" fill="#cfe8c9" stroke="#261e32" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="16" cy="18" r="4" fill="#fffdf8" stroke="#261e32" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M10 28c1-4 3.5-5.5 6-5.5s5 1.5 6 5.5M25 17h5M25 22h5" stroke="#261e32" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></span><span class="dock-tip">소개</span></a>
   <a class="dock-item" href="#contact" data-nav="contact"><span class="icon" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><rect x="5" y="10" width="30" height="21" rx="3" fill="#fffdf8" stroke="#261e32" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="m6 12 14 10 14-10" stroke="#261e32" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><rect x="26" y="6" width="9" height="9" rx="1.5" fill="#ff9878" stroke="#261e32" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></span><span class="dock-tip">연락처</span></a>
   <span class="dock-divider" aria-hidden="true"></span>
-  <a class="dock-item" href="index.html"><span class="icon" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><rect x="5" y="5" width="30" height="30" rx="8" fill="#e4d6f7" stroke="#261e32" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><rect x="11" y="14" width="18" height="13" rx="6" fill="#ff9878" stroke="#261e32" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M17 20v-1m6 1v-1m-5 3.5q2 2 4 0" stroke="#261e32" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></span><span class="dock-tip">바탕화면</span></a>
-  </div>
+  <a class="dock-item" href="index.html"><span class="icon" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><rect x="5" y="5" width="30" height="30" rx="8" fill="#e4d6f7" stroke="#261e32" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><rect x="11" y="14" width="18" height="13" rx="6" fill="#ff9878" stroke="#261e32" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M17 20v-1m6 1v-1m-5 3.5q2 2 4 0" stroke="#261e32" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></span><span class="dock-tip">바탕화면으로</span></a>
 </nav>
 <footer><div class="wrap">윤희호 · Frontend Portfolio</div></footer>
 
@@ -902,36 +877,6 @@ tasks.forEach(t =&gt; { <span class="k">if</span> (t.dueDate) (dateMap[t.dueDate
   function sync(){var v=[].slice.call(document.querySelectorAll('[data-view]')).find(function(x){return !x.hidden;});if(app&&v)app.textContent=' / '+(names[v.getAttribute('data-view')]||'');}
   window.addEventListener('hashchange',function(){setTimeout(sync,0);});document.addEventListener('click',function(){setTimeout(sync,0);});sync();
   if(clock){var f=new Intl.DateTimeFormat('ko-KR',{month:'long',day:'numeric',weekday:'short',hour:'numeric',minute:'2-digit'});var tick=function(){var d=new Date();clock.dateTime=d.toISOString();clock.textContent=f.format(d);};tick();setInterval(tick,30000);}
-})();
-</script>
-<script>
-(function(){
-  var menu=document.querySelector('.dock.fab-menu');
-  var button=menu&&menu.querySelector('.fab-toggle');
-  var items=menu&&menu.querySelector('.dock-items');
-  if(!menu||!button||!items)return;
-  function layout(){
-    var buttons=[].slice.call(items.querySelectorAll('.dock-item'));
-    var radius=Math.min(138,window.innerWidth*.38);
-    buttons.forEach(function(item,index){
-      var angle=(buttons.length===1?270:190+160*index/(buttons.length-1))*Math.PI/180;
-      item.style.setProperty('--x',Math.round(Math.cos(angle)*radius)+'px');
-      item.style.setProperty('--y',Math.round(Math.sin(angle)*radius)+'px');
-      item.style.setProperty('--i',String(index));
-    });
-  }
-  function setOpen(open){
-    layout();
-    menu.classList.toggle('is-open',open);
-    button.setAttribute('aria-expanded',String(open));
-    button.setAttribute('aria-label',open?'메뉴 닫기':'메뉴 열기');
-  }
-  button.addEventListener('click',function(){setOpen(!menu.classList.contains('is-open'));});
-  menu.addEventListener('click',function(event){if(event.target.closest('.dock-item'))setOpen(false);});
-  document.addEventListener('click',function(event){if(!menu.contains(event.target))setOpen(false);});
-  document.addEventListener('keydown',function(event){if(event.key==='Escape'&&menu.classList.contains('is-open')){setOpen(false);button.focus();}});
-  window.addEventListener('resize',layout);
-  layout();
 })();
 </script>
 </body></html>
